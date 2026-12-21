@@ -77,6 +77,52 @@ $carConfig = getCarConfig($car);
 if ($carConfig === null || !isCarPartsEnabled($carConfig)) {
     denyAccess();
 }
+$epcConfig = null;
+$epcPartNumbers = [];
+$epcEnabled = (int)($carConfig['epc_enable'] ?? 0) === 1;
+
+if ($epcEnabled) {
+    foreach ($configs as $item) {
+        if (
+            ($item['brand'] ?? '') === ($car['brand'] ?? '') &&
+            ($item['model'] ?? '') === ($car['model'] ?? '') &&
+            ($item['series'] ?? '') === ($car['series'] ?? '') &&
+            ($item['model_code'] ?? '') === ($carConfig['model_code'] ?? '') &&
+            ($item['body_code'] ?? '') === ($carConfig['body_code'] ?? '') &&
+            ($item['trim_code'] ?? '') === ($carConfig['trim_code'] ?? '')
+        ) {
+            $epcConfig = $item;
+            break;
+        }
+    }
+}
+
+if (
+    $epcEnabled &&
+    $epcConfig !== null &&
+    isset($epcConfig['epc_json']) &&
+    is_file($epcConfig['epc_json'])
+) {
+    $epcJson = file_get_contents($epcConfig['epc_json']);
+    $epcData = json_decode($epcJson, true);
+
+    if (is_array($epcData)) {
+        foreach ($epcData as $category) {
+            if (!isset($category['parts']) || !is_array($category['parts'])) {
+                continue;
+            }
+
+            foreach ($category['parts'] as $part) {
+                if (
+                    isset($part['part_number']) &&
+                    $part['part_number'] !== ''
+                ) {
+                    $epcPartNumbers[(string)$part['part_number']] = true;
+                }
+            }
+        }
+    }
+}
 
 /*
  * Az autó adatai a meglévő adatforrásból.
