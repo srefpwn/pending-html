@@ -555,7 +555,9 @@ function formatServicePrice(
 																</td>
 																<td class="pr10 epc-text row-odd p5 text-right" style="background-color:#bb271a;color:#ffffff;">Egységár
 																</td>
-																<td class="pr5 epc-text row-odd p5" style="background-color:#bb271a;color:#ffffff; width:15%;"">Darab
+																<td class="pr5 epc-text row-odd p5" style="background-color:#bb271a;color:#ffffff; width:15%;"">Mennyiség
+																</td>
+																<td class="pr5 epc-text row-odd p5" style="background-color:#bb271a;color:#ffffff; width:15%;"">Mértékegység
 																</td>
 																<td class="pr10 epc-text row-odd p5 text-right" style="background-color:#bb271a;color:#ffffff; width:8%;">Összesen
 																</td>
@@ -587,6 +589,12 @@ $quantity =
     (float)(
         $item['quantity'] ?? 0
     );
+    
+    
+$itemUnit =
+    (string)(
+        $item['unit'] ?? 'db'
+    );
 
 $itemTotal =
     isset($item['total_price']) &&
@@ -604,6 +612,8 @@ $itemTotal =
 																<td class="pr10 epc-text <?= $rowClass ?> p5 text-right"><?= formatServicePrice($unitPrice) ?>
 																</td>
 																<td class="pr5 epc-text <?= $rowClass ?> p5"><?= htmlspecialchars( (string)$quantity) ?>
+																</td>
+																<td class="pr5 epc-text <?= $rowClass ?> p5"><?= htmlspecialchars(ucfirst($itemUnit)) ?>
 																</td>
 																<td class="pr10 epc-text <?= $rowClass ?> p5 text-right"><?= formatServicePrice($itemTotal) ?>
 																</td>
