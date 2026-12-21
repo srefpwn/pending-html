@@ -106,6 +106,10 @@ $vin = (string)(
     $car['vin'] ?? ''
 );
 
+/*
+ * Az autó alkatrészkészletének betöltése
+ */
+$carParts = loadCarParts($userId, $carId);
 
 /*
  * CSRF token
