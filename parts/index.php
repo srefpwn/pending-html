@@ -140,20 +140,23 @@ try {
 }
 
 
-$partCategories = [];
+$existingCategories = [];
 
 foreach ($parts as $part) {
     $category = trim((string)($part['category'] ?? ''));
 
     if ($category !== '') {
-        $partCategories[$category] = $category;
+        $existingCategories[$category] = true;
     }
 }
 
-$partCategories = array_values($partCategories);
-natcasesort($partCategories);
-$partCategories = array_values($partCategories);
+$partCategories = [];
 
+foreach (getPartCategories() as $category) {
+    if (isset($existingCategories[$category])) {
+        $partCategories[] = $category;
+    }
+}
 
 /*
  * AJAX-os alkatrészszűrés
