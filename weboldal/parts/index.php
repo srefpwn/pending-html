@@ -174,7 +174,7 @@ if (
 
             <td class="pl10 epc-text <?= $rowClass ?> p5 text-left"><?= htmlspecialchars($partName, ENT_QUOTES, 'UTF-8') ?></td>
 
-            <td class="epc-text <?= $rowClass ?> p5 text-center part-current-quantity" width="7%"><?= htmlspecialchars($quantityDisplay . ' ' . ($unit === 'l' ? 'L' : $unit), ENT_QUOTES, 'UTF-8') ?></td>
+            <td class="epc-text <?= $rowClass ?> p5 text-center part-current-quantity" width="7%" <?= $quantity == 0.0 ? 'style="color: red;"' : '' ?>><?= htmlspecialchars($quantityDisplay . ' ' . ($unit === 'l' ? 'L' : $unit), ENT_QUOTES, 'UTF-8') ?></td>
 
             <td class="epc-text <?= $rowClass ?> p5 text-center" width="7%">
             <input type="text" inputmode="decimal" class="part-quantity-input" data-current="<?= $quantity ?>" data-unit="<?= htmlspecialchars($unit, ENT_QUOTES, 'UTF-8') ?>" data-part-id="<?= $partId ?>" placeholder="<?= $quantity ?>" style="width:60px;" autocomplete="off">
@@ -264,7 +264,7 @@ document.addEventListener('input', function (event) {
     const canSave =
         validFormat &&
         Number.isFinite(newQuantity) &&
-        newQuantity > 0 &&
+        newQuantity >= 0 &&
         newQuantity !== current;
 
     button.disabled = !canSave;
@@ -304,7 +304,7 @@ const currentQuantity = Number(input.dataset.current);
 
 if (
     !Number.isFinite(quantity) ||
-    quantity <= 0 ||
+    quantity < 0 ||
     quantity === currentQuantity
 ) {
     return;
@@ -348,6 +348,7 @@ const quantityDisplay = Number(result.quantity).toLocaleString(
 );
 
 quantityCell.textContent = quantityDisplay + ' ' + unit;
+quantityCell.style.color = Number(result.quantity) === 0 ? 'red' : '';
         input.dataset.current = String(result.quantity);
         input.placeholder = String(result.quantity);
         input.value = '';
@@ -374,7 +375,7 @@ const newQuantity = Number(value.replace(',', '.'));
 const canSave =
     validFormat &&
     Number.isFinite(newQuantity) &&
-    newQuantity > 0 &&
+    newQuantity >= 0 &&
     newQuantity !== current;
 
 button.disabled = !canSave;
@@ -640,7 +641,7 @@ $quantityDisplay = rtrim(
 
 $unit = (string)($part['unit'] ?? 'db');
 ?>
-										<td class="epc-text <?= $rowClass ?> p5 text-center part-current-quantity" width="7%"><?= htmlspecialchars($quantityDisplay . ' ' . ($unit === 'l' ? 'L' : $unit), ENT_QUOTES, 'UTF-8') ?>
+										<td class="epc-text <?= $rowClass ?> p5 text-center part-current-quantity" width="7%" <?= $quantity == 0.0 ? 'style="color: red;"' : '' ?>><?= htmlspecialchars($quantityDisplay . ' ' . ($unit === 'l' ? 'L' : $unit), ENT_QUOTES, 'UTF-8') ?>
 										</td>
 										<td class="epc-text <?= $rowClass ?> p5 text-center" width="7%">
 										<input type="text" inputmode="decimal" class="part-quantity-input" data-current="<?= (float)$part['quantity'] ?>" data-unit="<?= htmlspecialchars($unit, ENT_QUOTES, 'UTF-8') ?>" data-part-id="<?= (int)$part['id'] ?>" placeholder="<?= $part['quantity'] ?>" style="width:60px;" autocomplete="off">
