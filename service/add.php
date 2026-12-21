@@ -1116,6 +1116,14 @@ $rowClass =
 														<table align="center" class="table-border" style="margin-top:5px;">
     														<tr>
         														<td class="textv-center p5">
+        														<span class="select-wrapper2">
+            													<select id="service-item-source">
+                													<option value="new">Új alkatrész</option>
+                													<option value="stock">Készletről</option>
+            													</select>
+            													</span>
+        														</td>
+        														<td class="textv-center p5">
             													<button type="button" onclick="addServiceItem()"> + Alkatrész hozzáadása
             													</button>
         														</td>
