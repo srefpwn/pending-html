@@ -218,7 +218,7 @@ if (
             data-part-row
             data-category="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"
         >
-            <td class="pl10 epc-text <?= $rowClass ?> p5 text-left" width="20%"><?= htmlspecialchars($partNumber, ENT_QUOTES, 'UTF-8') ?></td>
+            <td class="pl10 epc-text <?= $rowClass ?> p5 text-left" width="20%"><?php if (isset($epcPartNumbers[$partNumber])): ?><a href="/epc/search.php?brand=<?= urlencode($epcConfig['brand']) ?>&model=<?= urlencode($epcConfig['model']) ?>&series=<?= urlencode($epcConfig['series']) ?>&model_code=<?= urlencode($epcConfig['model_code']) ?>&body_code=<?= urlencode($epcConfig['body_code']) ?>&trim_code=<?= urlencode($epcConfig['trim_code']) ?>&car=<?= (int)$carId ?>&part_number=<?= urlencode($partNumber) ?><?= $navigationParams ?>"><?= htmlspecialchars($partNumber, ENT_QUOTES, 'UTF-8') ?></a><?php else: ?><?= htmlspecialchars($partNumber, ENT_QUOTES, 'UTF-8') ?><?php endif; ?></td>
 
             <td class="pl10 epc-text <?= $rowClass ?> p5 text-left"><?= htmlspecialchars($partName, ENT_QUOTES, 'UTF-8') ?></td>
 
@@ -673,9 +673,10 @@ filterButton.addEventListener('click', filterParts);
                         $rowClass = ($index % 2 === 0)
                             ? 'row-even'
                             : 'row-odd';
+                        $partNumber = (string)($part['part_number'] ?? '');
                         ?>
 									<tr data-part-row data-category="<?= htmlspecialchars((string)$part['category'], ENT_QUOTES, 'UTF-8') ?>">
-										<td class="pl10 epc-text <?= $rowClass ?> p5 text-left" width="20%"><?= htmlspecialchars( $part['part_number'],  ENT_QUOTES, 'UTF-8' ) ?>
+										<td class="pl10 epc-text <?= $rowClass ?> p5 text-left" width="20%"><?php if (isset($epcPartNumbers[$partNumber])): ?><a href="/epc/search.php?brand=<?= urlencode($epcConfig['brand']) ?>&model=<?= urlencode($epcConfig['model']) ?>&series=<?= urlencode($epcConfig['series']) ?>&model_code=<?= urlencode($epcConfig['model_code']) ?>&body_code=<?= urlencode($epcConfig['body_code']) ?>&trim_code=<?= urlencode($epcConfig['trim_code']) ?>&car=<?= (int)$carId ?>&part_number=<?= urlencode($partNumber) ?><?= $navigationParams ?>"><?= htmlspecialchars($partNumber, ENT_QUOTES, 'UTF-8') ?></a><?php else: ?><?= htmlspecialchars($partNumber, ENT_QUOTES, 'UTF-8') ?><?php endif; ?>
 										</td>
 										<td class="pl10 epc-text <?= $rowClass ?> p5 text-left"><?= htmlspecialchars( $part['name'],  ENT_QUOTES,  'UTF-8' ) ?>
 										</td>
