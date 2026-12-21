@@ -459,7 +459,9 @@ if ($messageType !== 'error') {
                 $unitPrices =
                     $_POST['item_unit_price'] ?? [];
 
-
+				$itemUnits =
+  					$_POST['item_unit'] ?? [];
+  					
                 $items = [];
 
 
@@ -495,6 +497,14 @@ if ($messageType !== 'error') {
                     $unitPriceRaw = trim(
                         (string)($unitPrices[$i] ?? '')
                     );
+                    
+                    $itemUnit = (string)($itemUnits[$i] ?? 'db');
+
+					if (!in_array($itemUnit, ['db', 'l', 'kg'], true)) {
+    					$message = 'Érvénytelen mértékegység.';
+    					$messageType = 'error';
+    					break;
+					}
 
 
                     /*
@@ -593,6 +603,9 @@ if ($messageType !== 'error') {
 
     'quantity' =>
         $quantity,
+    
+	'unit' =>
+    	$itemUnit,
 
     'unit_price' =>
         $unitPrice,
@@ -774,6 +787,9 @@ if (
 
     $quantities =
         $_POST['item_quantity'] ?? [];
+        
+    $itemUnits =
+    $_POST['item_unit'] ?? [];
 
     $unitPrices =
         $_POST['item_unit_price'] ?? [];
@@ -799,6 +815,9 @@ if (
 
             'quantity' =>
                 (string)($quantities[$i] ?? ''),
+                
+            'unit' =>
+    			(string)($itemUnits[$i] ?? 'db'),
 
             'unit_price' =>
                 (string)($unitPrices[$i] ?? '')
@@ -819,6 +838,7 @@ if (empty($formItems)) {
         'part_number' => '',
         'name' => '',
         'quantity' => '1',
+        'unit' => 'db',
         'unit_price' => ''
 
     ];
@@ -996,9 +1016,16 @@ $rowClass =
         <td class="p5">
         <input type="number" name="item_unit_price[]" min="0" step="0.01" value="<?= htmlspecialchars($formItem['unit_price']) ?>" >
         </td>
-        <td class="p5">
-        <input type="number" name="item_quantity[]"  min="0.01" step="0.01" value="<?= htmlspecialchars($formItem['quantity']) ?>">
-        </td>
+       <td class="p5">
+    	<input type="number" name="item_quantity[]" min="0.01" step="0.01" value="<?= htmlspecialchars($formItem['quantity']) ?>">
+		</td>
+		<td class="p5">
+    	<select name="item_unit[]">
+        	<option value="db" <?= ($formItem['unit'] ?? 'db') === 'db' ? 'selected' : '' ?>>Db</option>
+        	<option value="l" <?= ($formItem['unit'] ?? 'db') === 'l' ? 'selected' : '' ?>>L</option>
+        	<option value="kg" <?= ($formItem['unit'] ?? 'db') === 'kg' ? 'selected' : '' ?>>Kg</option>
+    	</select>
+		</td>
         <td class="p5">
     	<input type="number" class="item-total-price" readonly>
 		</td>
@@ -1220,12 +1247,19 @@ function addServiceItem()
             >
         </td>
         <td class="p5">
-    <input
+   		<select name="item_unit[]">
+        	<option value="db" selected>Db</option>
+        	<option value="l">L</option>
+        	<option value="kg">Kg</option>
+    	</select>
+		</td>
+        <td class="p5">
+    	<input
         type="number"
         class="item-total-price"
         readonly
-    >
-</td>
+    	>
+		</td>
 
         <td class="textv-center">
             <button
