@@ -4,7 +4,22 @@ if (!defined('APP_INIT')) {
     http_response_code(403);
     exit;
 }
-
+/**
+ * Az alkatrészek kategóriáinak közös sorrendje.
+ */
+function getPartCategories(): array
+{
+    return [
+        'Folyadékok',
+        'Szűrők',
+        'Fék',
+        'Futómű',
+        'Motor',
+        'Csavarok, alátétek',
+        'Patentek',
+        'Egyéb'
+    ];
+}
 /**
  * Egy autó alkatrészlistájának betöltése.
  *
