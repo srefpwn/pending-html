@@ -5,6 +5,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/navigation.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/users/functions.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cars/functions.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/parts/functions.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/epc/config.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/config.php';
 
 /*
  * Autó és felhasználó azonosítása
