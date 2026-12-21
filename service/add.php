@@ -1241,6 +1241,16 @@ function toggleServiceType()
  */
 function addServiceItem()
 {
+    const source =
+        document.getElementById(
+            'service-item-source'
+        ).value;
+
+    if (source === 'stock') {
+        addStockServiceItem();
+        return;
+    }
+
     const table =
         document.getElementById(
             'items-table'
