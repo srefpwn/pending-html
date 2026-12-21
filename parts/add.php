@@ -4,17 +4,9 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/init.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/navigation.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/users/functions.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cars/functions.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/parts/functions.php';
 
-$partCategories = [
-    'Folyadékok',
-    'Szűrők',
-    'Fék',
-    'Futómű',
-    'Motor',
-    'Csavarok, alátétek',
-  	'Patentek',
-    'Egyéb'
-];
+$partCategories = getPartCategories();
 /*
  * Autó és felhasználó azonosítása
  */
