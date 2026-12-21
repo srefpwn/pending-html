@@ -472,7 +472,8 @@ if ($messageType !== 'error') {
                     count($partNumbers),
                     count($itemNames),
                     count($quantities),
-                    count($unitPrices)
+                    count($unitPrices),
+    				count($itemUnits)
                 );
 
 
@@ -992,7 +993,9 @@ if (empty($formItems)) {
         														</td>
         														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:13%;">Egységár
        															</td>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:7%;">Darab
+        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:7%;">Mennyiség
+        														</td>
+        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:7%;">Mértékegység
         														</td>
         														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:13%;">Összesen
        															</td>
