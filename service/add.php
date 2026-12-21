@@ -112,6 +112,22 @@ $vin = (string)(
 $carParts = loadCarParts($userId, $carId);
 
 /*
+ * Csak a pozitív készletmennyiségű
+ * alkatrészek megjelenítéséhez
+ */
+$availableCarParts = [];
+
+foreach ($carParts as $part) {
+    if (
+        isset($part['quantity']) &&
+        is_numeric($part['quantity']) &&
+        (float)$part['quantity'] > 0
+    ) {
+        $availableCarParts[] = $part;
+    }
+}
+
+/*
  * CSRF token
  */
 $csrfToken = getServiceCsrfToken();
