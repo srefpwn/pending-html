@@ -358,7 +358,19 @@ function validateServiceData(
             ) {
                 return false;
             }
-
+			if (
+    			array_key_exists('unit', $item) &&
+    			(
+      		  		!is_string($item['unit']) ||
+        			!in_array(
+            			$item['unit'],
+            			['db', 'l', 'kg'],
+            			true
+       	 				)
+    			)
+			) {
+    			return false;
+			}
 
             if (
                 !isset($item['unit_price']) ||
@@ -791,4 +803,3 @@ function getServiceContext(
         'car' => $car
     ];
 }
-
