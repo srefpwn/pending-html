@@ -32,7 +32,7 @@ if (
     $partId === false || $partId === null || $partId <= 0 ||
     $quantityInput === '' ||
     !preg_match('/^[0-9]+(?:[.,][0-9])?$/', $quantityInput) ||
-    (float)str_replace(',', '.', $quantityInput) <= 0
+    (float)str_replace(',', '.', $quantityInput) < 0
 ) {
     sendUpdateResponse(400, [
         'success' => false,
