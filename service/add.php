@@ -128,6 +128,55 @@ foreach ($carParts as $part) {
 }
 
 /*
+ * Készletes alkatrészek csoportosítása
+ * a központi kategóriasorrend alapján
+ */
+$availableCarPartsByCategory = [];
+
+foreach (getPartCategories() as $category) {
+    $availableCarPartsByCategory[$category] = [];
+}
+
+/*
+ * Alkatrészek hozzárendelése a kategóriákhoz
+ */
+foreach ($availableCarParts as $part) {
+
+    $category = trim(
+        (string)($part['category'] ?? '')
+    );
+
+    if (isset($availableCarPartsByCategory[$category])) {
+        $availableCarPartsByCategory[$category][] = $part;
+    }
+}
+
+/*
+ * Kategórián belüli ABC-rendezés
+ */
+foreach ($availableCarPartsByCategory as &$categoryParts) {
+
+    usort($categoryParts, function ($a, $b) {
+
+        $nameCompare = strnatcasecmp(
+            (string)($a['name'] ?? ''),
+            (string)($b['name'] ?? '')
+        );
+
+        if ($nameCompare !== 0) {
+            return $nameCompare;
+        }
+
+        return strnatcasecmp(
+            (string)($a['part_number'] ?? ''),
+            (string)($b['part_number'] ?? '')
+        );
+    });
+}
+
+unset($categoryParts);
+
+/*
  * CSRF token
  */
 $csrfToken = getServiceCsrfToken();
