@@ -588,6 +588,22 @@ if ($messageType !== 'error') {
                     $itemUnit = (string)($itemUnits[$i] ?? 'db');
                     
                     $stockId = (int)($stockIds[$i] ?? 0);
+                    
+                    /*
+					 * Készletes alkatrész ellenőrzése
+					 */
+
+					$stockPart = null;
+
+					if ($stockId > 0) {
+    					if (!isset($carPartsById[$stockId])) {
+      			 			$message = 'A kiválasztott készletalkatrész nem található.';
+        					$messageType = 'error';
+        					break;
+    					}
+
+    					$stockPart = $carPartsById[$stockId];
+					}
 
 					if (!in_array($itemUnit, ['db', 'l', 'kg'], true)) {
     					$message = 'Érvénytelen mértékegység.';
@@ -1779,6 +1795,7 @@ document.addEventListener(
 
     }
 );
+
 
 </script>
 </body>
