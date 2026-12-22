@@ -692,9 +692,24 @@ function saveServiceDataWithStock(
                 );
             }
 
+/*
+ * Az aktuálisan mentendő szervizbejegyzés.
+ */
+$newEntry = !empty($serviceData['entries'])
+    ? $serviceData['entries'][count($serviceData['entries']) - 1]
+    : null;
+
+if (!is_array($newEntry) || !isset($newEntry['items'])) {
+    throw new RuntimeException(
+        'A szervizbejegyzés alkatrészadatai érvénytelenek.'
+    );
+}
+
             /*
              * Levonandó mennyiségek ellenőrzése
              */
+             
+             
             foreach ($deductions as $partId => $quantity) {
 
                 if (
@@ -722,6 +737,44 @@ function saveServiceDataWithStock(
                     }
 
                     $found = true;
+                    
+                    /*
+ * A szervizbejegyzésben szereplő alkatrészadatok
+ * összehasonlítása az aktuális készlettel.
+ */
+$matched = false;
+
+foreach ($newEntry['items'] as $entryItem) {
+
+    if (
+        (int)($entryItem['stock_id'] ?? 0) !== (int)$partId
+    ) {
+        continue;
+    }
+
+    $matched = true;
+
+    if (
+        (string)($entryItem['part_number'] ?? '') !==
+            (string)$part['part_number'] ||
+
+        (string)($entryItem['name'] ?? '') !==
+            (string)$part['name'] ||
+
+        (string)($entryItem['unit'] ?? '') !==
+            (string)$part['unit']
+    ) {
+        throw new RuntimeException(
+            'A készletes alkatrész adatai időközben megváltoztak.'
+        );
+    }
+}
+
+if (!$matched) {
+    throw new RuntimeException(
+        'A szervizbejegyzésben szereplő alkatrész nem található.'
+    );
+}
 
                     if (
                         !isset($part['quantity']) ||
