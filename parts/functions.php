@@ -89,20 +89,24 @@ function modifyCarParts(
                 );
             }
 
-            if (trim($contents) !== '') {
-                $decoded = json_decode($contents, true);
+            if (trim($contents) === '') {
+    throw new RuntimeException(
+        'Az alkatrészfájl üres.'
+    );
+}
 
-                if (
-                    json_last_error() !== JSON_ERROR_NONE ||
-                    !is_array($decoded)
-                ) {
-                    throw new RuntimeException(
-                        'Az alkatrészfájl tartalma hibás.'
-                    );
-                }
+$decoded = json_decode($contents, true);
 
-                $parts = $decoded;
-            }
+if (
+    json_last_error() !== JSON_ERROR_NONE ||
+    !is_array($decoded)
+) {
+    throw new RuntimeException(
+        'Az alkatrészfájl tartalma hibás.'
+    );
+}
+
+$parts = $decoded;
         }
 
         $result = $modifier($parts);
