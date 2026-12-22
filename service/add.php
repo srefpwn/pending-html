@@ -2112,8 +2112,8 @@ if (categorySelect) {
     );
 }
 
-toggleServiceItemSource();
 updateServiceCategoryLock();
+toggleServiceItemSource();
 
 // Nyitott készletválasztók bezárása külső kattintásra.
 document.addEventListener('click', function (event) {
