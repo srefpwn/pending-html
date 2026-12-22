@@ -610,6 +610,12 @@ if ($messageType !== 'error') {
 
     					$stockPart = $carPartsById[$stockId];
 					}
+					
+					if ($stockPart !== null) {
+    					$partNumber = (string)($stockPart['part_number'] ?? '');
+    					$itemName = (string)($stockPart['name'] ?? '');
+    					$itemUnit = (string)($stockPart['unit'] ?? '');
+					}
 
 					if (!in_array($itemUnit, ['db', 'l', 'kg'], true)) {
     					$message = 'Érvénytelen mértékegység.';
