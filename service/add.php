@@ -1170,6 +1170,12 @@ $rowClass =
     ($index % 2 === 0)
         ? 'row-even'
         : 'row-odd';
+$stockPart = null;
+
+if (!empty($formItem['stock_id'])) {
+    $stockPart =
+        $carPartsById[(int)$formItem['stock_id']] ?? null;
+}
 ?>
     <tr class="service-item <?= $rowClass ?>">
         <td class="p5">
