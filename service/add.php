@@ -989,23 +989,6 @@ if (
     }
 }
 
-
-/*
- * Ha nincs visszatöltendő sor,
- * akkor legalább egy üres sort megjelenítünk.
- */
-if (empty($formItems)) {
-
-    $formItems[] = [
-
-        'part_number' => '',
-        'name' => '',
-        'quantity' => '1',
-        'unit' => 'db',
-        'unit_price' => ''
-
-    ];
-}
 ?>
 <html>
 <head>
