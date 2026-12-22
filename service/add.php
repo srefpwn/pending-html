@@ -669,22 +669,33 @@ if ($messageType !== 'error') {
                     }
 
 
-                    /*
-                     * Egységár
-                     */
-                    if (
-                        $unitPriceRaw === '' ||
-                        !is_numeric($unitPriceRaw) ||
-                        (float)$unitPriceRaw < 0
-                    ) {
+                   /*
+ * Egységár ellenőrzése
+ *
+ * Készletes alkatrésznél nincs egységár.
+ */
+if ($stockPart === null) {
 
-                        $message =
-                            'Az alkatrész egységára érvénytelen.';
+    if (
+        $unitPriceRaw === '' ||
+        !is_numeric($unitPriceRaw) ||
+        (float)$unitPriceRaw < 0
+    ) {
 
-                        $messageType = 'error';
+        $message =
+            'Az alkatrész egységára érvénytelen.';
 
-                        break;
-                    }
+        $messageType = 'error';
+
+        break;
+    }
+
+    $unitPrice = (float)$unitPriceRaw;
+
+} else {
+
+    $unitPrice = 0;
+}
 
 
                     $quantity =
