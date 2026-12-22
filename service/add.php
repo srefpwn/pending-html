@@ -1440,6 +1440,14 @@ function addStockServiceItem()
             select.appendChild(group);
         }
     );
+    
+    const quantityInput = row.querySelector(
+        'input[name="item_quantity[]"]'
+    );
+
+    quantityInput.addEventListener('input', function () {
+        updateStockQuantityLimits();
+    });
 
     select.addEventListener('change', function () {
         updateStockServiceItem(select);
@@ -1450,10 +1458,75 @@ function addStockServiceItem()
     updateServiceItemRows();
 }
 
+function updateStockQuantityLimits()
+{
+    const rows = document.querySelectorAll(
+        '#items-table tr.service-item'
+    );
+
+    const availableById = {};
+    const usedById = {};
+
+    Object.values(stockPartsByCategory).forEach(function (parts) {
+        parts.forEach(function (part) {
+            availableById[String(part.id)] =
+                parseFloat(part.quantity);
+        });
+    });
+
+    rows.forEach(function (row) {
+
+        const stockId = row.querySelector(
+            'input[name="item_stock_id[]"]'
+        ).value;
+
+        if (!stockId) {
+            return;
+        }
+
+        const quantityInput = row.querySelector(
+            'input[name="item_quantity[]"]'
+        );
+
+        const quantity = parseFloat(quantityInput.value) || 0;
+
+        usedById[stockId] =
+            (usedById[stockId] || 0) + quantity;
+    });
+
+    rows.forEach(function (row) {
+
+        const stockId = row.querySelector(
+            'input[name="item_stock_id[]"]'
+        ).value;
+
+        if (!stockId || availableById[stockId] === undefined) {
+            return;
+        }
+
+        const quantityInput = row.querySelector(
+            'input[name="item_quantity[]"]'
+        );
+
+        const currentQuantity =
+            parseFloat(quantityInput.value) || 0;
+
+        const otherUsage =
+            usedById[stockId] - currentQuantity;
+
+        const remainingQuantity =
+            Math.max(0, availableById[stockId] - otherUsage);
+
+        quantityInput.max = remainingQuantity;
+    });
+}
+
 /*
  * Készletes alkatrész kiválasztásakor
  * a kapcsolódó adatok betöltése.
  */
+ 
+ 
 function updateStockServiceItem(select)
 {
     const row = select.closest('tr.service-item');
