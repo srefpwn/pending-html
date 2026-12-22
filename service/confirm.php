@@ -443,51 +443,50 @@ try {
                     $entryData;
 
 
-                /*
-                 * Végleges mentés.
-                 *
-                 * A saveServiceData()
-                 * ismételten ellenőrzi a teljes
-                 * szervizkönyv struktúráját.
-                 */
-                if (
-                    saveServiceData(
-                        $userId,
-                        $carId,
-                        $serviceData
-                    )
-                ) {
 
-                    /*
-                     * Sikeres mentés után
-                     * a pending adat törölhető.
-                     */
-                    unset(
-                        $_SESSION['service_pending_entry']
-                    );
-
-
-                    /*
-                     * Vissza a szervizkönyvhöz
-                     */
-                    header(
-    'Location: /service/?'
-    . (
-        $targetUserId !== false &&
-        $targetUserId !== null
-            ? 'user_id=' . (int)$targetUserId . '&car=' . (int)$carId
-            : 'car=' . (int)$carId
-    )
+/*
+ * Szervizkönyv és készlet együttes mentése.
+ */
+$saveResult = saveServiceDataWithStock(
+    (string)$userId,
+    $carId,
+    $serviceData,
+    $stockUsage
 );
-exit;
 
-                } else {
+if ($saveResult['success']) {
 
-                    $message =
-                        'A szervizbejegyzés mentése sikertelen.';
+    /*
+     * Sikeres mentés után
+     * a pending adat törölhető.
+     */
+    unset(
+        $_SESSION['service_pending_entry']
+    );
 
-                    $messageType = 'error';
-                }
+    /*
+     * Vissza a szervizkönyvhöz
+     */
+    header(
+        'Location: /service/?'
+        . (
+            $targetUserId !== false &&
+            $targetUserId !== null
+                ? 'user_id=' . (int)$targetUserId . '&car=' . (int)$carId
+                : 'car=' . (int)$carId
+        )
+    );
+    exit;
+
+} else {
+
+    $message =
+        $saveResult['error']
+        ?? 'A szervizbejegyzés mentése sikertelen.';
+
+    $messageType = 'error';
+}
+
             }
         }
     }
