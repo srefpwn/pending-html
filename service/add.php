@@ -531,7 +531,10 @@ if ($messageType !== 'error') {
 
 				$itemUnits =
   					$_POST['item_unit'] ?? [];
-  					
+  				
+  				$stockIds =
+   				 	$_POST['item_stock_id'] ?? [];
+
                 $items = [];
 
 
@@ -543,7 +546,8 @@ if ($messageType !== 'error') {
                     count($itemNames),
                     count($quantities),
                     count($unitPrices),
-    				count($itemUnits)
+    				count($itemUnits),
+    				count($stockIds)
                 );
 
 
