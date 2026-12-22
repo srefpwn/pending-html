@@ -1179,10 +1179,10 @@ if (!empty($formItem['stock_id'])) {
 ?>
     <tr class="service-item <?= $rowClass ?>">
         <td class="p5">
-        <input type="text" name="item_part_number[]" value="<?= htmlspecialchars($formItem['part_number']) ?>"><input type="hidden" name="item_stock_id[]" value="<?= (int)($formItem['stock_id'] ?? 0) ?>">
+        <input type="text" name="item_part_number[]" value="<?= htmlspecialchars($formItem['part_number']) ?>" <?= $stockPart !== null ? 'readonly' : '' ?>><input type="hidden" name="item_stock_id[]" value="<?= (int)($formItem['stock_id'] ?? 0) ?>">
         </td>
         <td class="p5">
-        <input type="text" name="item_name[]" value="<?= htmlspecialchars($formItem['name']) ?>">
+        <input type="text" name="item_name[]" value="<?= htmlspecialchars($formItem['name']) ?>" <?= $stockPart !== null ? 'readonly' : '' ?>>
         </td>
         <td class="p5">
         <input type="number" name="item_unit_price[]" min="0" step="0.01" value="<?= htmlspecialchars($formItem['unit_price']) ?>" >
