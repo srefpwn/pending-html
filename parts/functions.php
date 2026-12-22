@@ -134,6 +134,20 @@ $parts = $decoded;
             );
         }
 
+$fileMode = 0640;
+
+if (is_file($partsFile)) {
+    $existingMode = fileperms($partsFile);
+
+    if ($existingMode === false) {
+        throw new RuntimeException(
+            'Nem sikerült lekérni a készletfájl jogosultságait.'
+        );
+    }
+
+    $fileMode = $existingMode & 0777;
+}
+
         $tempFile = tempnam($partsDir, 'parts_tmp_');
 
         if ($tempFile === false) {
@@ -149,6 +163,12 @@ $parts = $decoded;
                 'Az ideiglenes készletfájl írása nem sikerült.'
             );
         }
+        
+        if (!chmod($tempFile, $fileMode)) {
+    throw new RuntimeException(
+        'Nem sikerült beállítani a készletfájl jogosultságait.'
+    );
+}
 
         if (!rename($tempFile, $partsFile)) {
             throw new RuntimeException(
