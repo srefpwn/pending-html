@@ -1716,30 +1716,6 @@ function updateServiceItemRows()
                 );
 
 
-            /*
-             * Első sor:
-             *
-             * nincs törlés gomb.
-             */
-            if (index === 0) {
-
-                if (deleteButton) {
-
-                    const deleteCell =
-                        deleteButton.closest('td');
-
-
-                    if (deleteCell) {
-
-                        deleteCell.remove();
-
-                    }
-
-                }
-
-                return;
-            }
-
 
             /*
              * Minden további sor:
