@@ -1854,6 +1854,33 @@ if (categorySelect) {
 toggleServiceItemSource();
 
         updateServiceItemRows();
+        
+        const stockRows = document.querySelectorAll(
+    '#items-table tr.service-item'
+);
+
+stockRows.forEach(function (row) {
+
+    const stockIdInput = row.querySelector(
+        'input[name="item_stock_id[]"]'
+    );
+
+    const quantityInput = row.querySelector(
+        'input[name="item_quantity[]"]'
+    );
+
+    if (
+        stockIdInput &&
+        stockIdInput.value &&
+        quantityInput
+    ) {
+        quantityInput.addEventListener('input', function () {
+            enforceStockQuantityLimit(quantityInput);
+        });
+    }
+});
+
+updateStockQuantityLimits();
 
         updateAllServiceItemTotals();
 
