@@ -99,8 +99,7 @@ if (!is_array($pendingEntry)) {
 /*
  * Függőben lévő adatok
  */
-$pending =
-    $_SESSION['service_pending_entry'];
+$pending = $pendingEntry;
 
 
 /*
@@ -465,9 +464,17 @@ if ($saveResult['success']) {
      * Sikeres mentés után
      * a pending adat törölhető.
      */
+unset(
+    $_SESSION['service_pending_entries'][(string)$userId][(string)$carId]
+);
+
+if (
+    empty($_SESSION['service_pending_entries'][(string)$userId])
+) {
     unset(
-        $_SESSION['service_pending_entry']
+        $_SESSION['service_pending_entries'][(string)$userId]
     );
+}
 
     /*
      * Vissza a szervizkönyvhöz
