@@ -1385,7 +1385,7 @@ if (!empty($formItem['stock_id'])) {
 
 <?php endif; ?>
 
-    <td class="p5 textv-center">
+    <td class="textv-center">
         <button
             type="button"
             class="service-item-delete"
