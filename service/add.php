@@ -1213,10 +1213,8 @@ if (!empty($formItem['stock_id'])) {
    		<?php endif; ?>
 		</td>
 		<td class="p5 textv-center removebutton">
-   		<?php if ($index > 0): ?>
-        <button type="button" class="service-item-delete" onclick="removeServiceItem(this)"> − Törlés
-        </button>
-    	<?php endif; ?>
+		<button type="button" class="service-item-delete" onclick="removeServiceItem(this)"> − Törlés
+    	</button>
 		</td>
     </tr>
 <?php endforeach; ?>
