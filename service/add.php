@@ -1518,7 +1518,7 @@ function addStockServiceItem()
         </td>
 
         <td class="p5">
-            <span class="stock-item-unit"></span>
+            <input type="text" class="stock-item-unit" value="" readonly tabindex="-1">
             <input type="hidden" name="item_unit[]" value="">
         </td>
 
@@ -1742,8 +1742,8 @@ if (availableLabel) {
     row.querySelector('input[name="item_unit[]"]').value =
         option.dataset.unit;
 
-    row.querySelector('.stock-item-unit').textContent =
-        option.dataset.unit === 'l' ? 'L' : option.dataset.unit;
+row.querySelector('.stock-item-unit').value =
+    option.dataset.unit === 'l' ? 'L' : option.dataset.unit;
 
     row.querySelector('.stock-part-selected-name').textContent =
         option.dataset.partNumber + ' – ' + option.dataset.name;
