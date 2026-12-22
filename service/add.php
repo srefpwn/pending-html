@@ -865,19 +865,11 @@ $partsTotal +=
              */
             if ($messageType !== 'error') {
 
-$_SESSION['service_pending_entry'] = [
-
-    'user_id' =>
-        $userId,
-
-    'car_id' =>
-        $carId,
-
-    'entry' =>
-        $entry,
-
+$_SESSION['service_pending_entries'][(string)$userId][(string)$carId] = [
+    'user_id' => $userId,
+    'car_id' => $carId,
+    'entry' => $entry,
     'form' => $_POST
-
 ];
 
 
@@ -904,28 +896,21 @@ exit;
  */
 $restoredFromPending = false;
 
+$pendingEntry =
+    $_SESSION['service_pending_entries'][(string)$userId][(string)$carId]
+    ?? null;
 
-/*
- * Ha a confirm.php oldalról visszatérünk,
- * a korábban elküldött űrlap adatait
- * visszatöltjük.
- */
 if (
     $_SERVER['REQUEST_METHOD'] === 'GET' &&
-    isset($_SESSION['service_pending_entry']) &&
-    is_array($_SESSION['service_pending_entry']) &&
-    (int)($_SESSION['service_pending_entry']['car_id'] ?? 0) === (int)$carId &&
-    isset($_SESSION['service_pending_entry']['form']) &&
-    is_array($_SESSION['service_pending_entry']['form'])
+    is_array($pendingEntry) &&
+    (string)($pendingEntry['user_id'] ?? '') === (string)$userId &&
+    (int)($pendingEntry['car_id'] ?? 0) === (int)$carId &&
+    isset($pendingEntry['form']) &&
+    is_array($pendingEntry['form'])
 ) {
-
-    $_POST =
-        $_SESSION['service_pending_entry']['form'];
-
+    $_POST = $pendingEntry['form'];
     $restoredFromPending = true;
-
 }
-
 /*
  * Alkatrészsorok megjelenítéséhez
  */
