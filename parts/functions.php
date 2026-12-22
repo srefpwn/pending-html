@@ -134,7 +134,9 @@ function deductCarPartStock(
             ];
         }
 
-        $normalizedDeductions[(int)$partId] = (float)$quantity;
+        $normalizedDeductions[(int)$partId] =
+    ($normalizedDeductions[(int)$partId] ?? 0)
+    + (float)$quantity;
     }
 
     $partsFile = $_SERVER['DOCUMENT_ROOT']
