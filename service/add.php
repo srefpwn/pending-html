@@ -1375,11 +1375,11 @@ function addStockServiceItem()
     row.innerHTML = `
         <td class="p5" colspan="2">
             <span class="select-wrapper2">
-            <span class="stock-available-quantity" style="color: green;"></span>
                 <select class="stock-part-select" required>
                     <option value="">-- Válassz alkatrészt --</option>
                 </select>
             </span>
+            <span class="stock-available-quantity" style="color: green;"></span>
             <input type="hidden" name="item_stock_id[]" value="">
             <input type="hidden" name="item_part_number[]" value="">
             <input type="hidden" name="item_name[]" value="">
