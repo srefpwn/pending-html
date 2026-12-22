@@ -124,7 +124,7 @@ if ($partUnit === 'db') {
     $formError = 'A cikkszám és a megnevezés megadása kötelező.';
 } elseif (!in_array($partCategory, $partCategories, true)) {
     $formError = 'Válassz egy érvényes kategóriát.';
-} elseif (!in_array($partUnit, ['db', 'l', 'kg'], true)) {
+} elseif (!in_array($partUnit, ['db', 'l'], true)) {
 
     $formError = 'Válassz egy érvényes mértékegységet.';
 
