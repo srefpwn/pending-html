@@ -64,8 +64,12 @@ if (
 /*
  * Saját autó ellenőrzése
  */
-$car = requireServiceCar($carId);
-
+$car = requireServiceCar(
+    $carId,
+    $targetUserId !== false && $targetUserId !== null
+        ? (int)$targetUserId
+        : null
+);
 
 /*
  * Függőben lévő bejegyzés ellenőrzése
@@ -629,7 +633,7 @@ function formatServicePrice(
 														<!-- Alapadatok -->
 														<table align="center" class="table-border" width="100%">
 															<tr>
-																<td class="pl10 epc-text row-odd p5 text-left" style="background-color:#bb271a;color:#ffffff;width:100%;text-align:center;">Adatok
+																<td class="pl10 epc-text row-odd p10 text-left" style="background-color:#bb271a;color:#ffffff;width:100%;text-align:center;">Adatok
 																</td>
 															</tr>
 														</table>
@@ -676,15 +680,15 @@ function formatServicePrice(
 														<!-- Alkatrészek -->
 														<table align="center" style="width:100%;text-align:center;" class="table-border servicestable2">											
 															<tr>
-																<td class="pl10 epc-text row-odd p5 text-left" style="background-color:#bb271a;color:#ffffff; width:15%;">Cikkszám
+																<td class="pl10 epc-text row-odd p10 text-left" style="background-color:#bb271a;color:#ffffff; width:15%;">Cikkszám
 																</td>
-																<td class="pl10 epc-text row-odd p5 text-left" style="background-color:#bb271a;color:#ffffff;">Megnevezés
+																<td class="pl10 epc-text row-odd p10 text-left" style="background-color:#bb271a;color:#ffffff;">Megnevezés
 																</td>
-																<td class="pr10 epc-text row-odd p5 text-right" style="background-color:#bb271a;color:#ffffff;">Egységár
+																<td class="pr10 epc-text row-odd p10 text-right" style="background-color:#bb271a;color:#ffffff;">Egységár
 																</td>
-																<td class="pr5 epc-text row-odd p5" style="background-color:#bb271a;color:#ffffff; width:15%;">Mennyiség
+																<td class="pr5 epc-text row-odd p10" style="background-color:#bb271a;color:#ffffff; width:15%;">Mennyiség
 																</td>
-																<td class="pr10 epc-text row-odd p5 text-right" style="background-color:#bb271a;color:#ffffff; width:8%;">Összesen
+																<td class="pr10 epc-text row-odd p10 text-right" style="background-color:#bb271a;color:#ffffff; width:8%;">Összesen
 																</td>
 															</tr>
 <?php foreach ($items as $index => $item): ?>
