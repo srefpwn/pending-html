@@ -1235,6 +1235,152 @@ function toggleServiceType()
     }
 }
 
+const stockPartsByCategory = <?= json_encode(
+    $availableCarPartsByCategory,
+    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+) ?>;
+
+/*
+ * Készletes alkatrészsor hozzáadása.
+ */
+function addStockServiceItem()
+{
+    const table = document.getElementById('items-table');
+
+    const row = document.createElement('tr');
+    row.className = 'service-item';
+
+    const itemRows = table.querySelectorAll('tr.service-item');
+    const newIndex = itemRows.length;
+
+    row.classList.add(
+        newIndex % 2 === 0 ? 'row-even' : 'row-odd'
+    );
+
+    row.innerHTML = `
+        <td class="p5" colspan="2">
+            <span class="select-wrapper2">
+                <select class="stock-part-select" required>
+                    <option value="">-- Válassz alkatrészt --</option>
+                </select>
+            </span>
+            <input type="hidden" name="item_stock_id[]" value="">
+            <input type="hidden" name="item_part_number[]" value="">
+            <input type="hidden" name="item_name[]" value="">
+            <input type="hidden" name="item_unit_price[]" value="">
+        </td>
+
+        <td class="p5"></td>
+
+        <td class="p5">
+            <input
+                type="number"
+                name="item_quantity[]"
+                min="0.01"
+                step="0.01"
+                value="1"
+                required
+            >
+        </td>
+
+        <td class="p5">
+            <span class="stock-item-unit"></span>
+            <input type="hidden" name="item_unit[]" value="">
+        </td>
+
+        <td class="p5"></td>
+
+        <td class="p5 textv-center">
+            <button
+                type="button"
+                class="service-item-delete"
+                onclick="removeServiceItem(this)"
+            >
+                − Törlés
+            </button>
+        </td>
+    `;
+
+    const select = row.querySelector('.stock-part-select');
+
+    Object.entries(stockPartsByCategory).forEach(
+        function ([category, parts]) {
+
+            if (parts.length === 0) {
+                return;
+            }
+
+            const group = document.createElement('optgroup');
+            group.label = '-- ' + category + ' --';
+
+            parts.forEach(function (part) {
+
+                const option = document.createElement('option');
+
+                option.value = part.id;
+                option.textContent =
+                    part.part_number + ' – ' + part.name;
+
+                option.dataset.partNumber = part.part_number;
+                option.dataset.name = part.name;
+                option.dataset.unit = part.unit;
+                option.dataset.quantity = part.quantity;
+
+                group.appendChild(option);
+            });
+
+            select.appendChild(group);
+        }
+    );
+
+    select.addEventListener('change', function () {
+        updateStockServiceItem(select);
+    });
+
+    table.appendChild(row);
+
+    updateServiceItemRows();
+}
+
+/*
+ * Készletes alkatrész kiválasztásakor
+ * a kapcsolódó adatok betöltése.
+ */
+function updateStockServiceItem(select)
+{
+    const row = select.closest('tr.service-item');
+
+    if (!row) {
+        return;
+    }
+
+    const option = select.selectedOptions[0];
+
+    const quantityInput =
+        row.querySelector('input[name="item_quantity[]"]');
+
+    if (!option || !option.value) {
+        return;
+    }
+
+    row.querySelector('input[name="item_stock_id[]"]').value =
+        option.value;
+
+    row.querySelector('input[name="item_part_number[]"]').value =
+        option.dataset.partNumber;
+
+    row.querySelector('input[name="item_name[]"]').value =
+        option.dataset.name;
+
+    row.querySelector('input[name="item_unit[]"]').value =
+        option.dataset.unit;
+
+    row.querySelector('.stock-item-unit').textContent =
+        option.dataset.unit === 'l' ? 'L' : option.dataset.unit;
+
+    quantityInput.max = option.dataset.quantity;
+    quantityInput.value = 1;
+}
 
 /*
  * Új alkatrészsor hozzáadása.
