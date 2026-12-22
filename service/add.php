@@ -1185,7 +1185,11 @@ if (!empty($formItem['stock_id'])) {
         <input type="text" name="item_name[]" value="<?= htmlspecialchars($formItem['name']) ?>" <?= $stockPart !== null ? 'readonly' : '' ?>>
         </td>
         <td class="p5">
-        <input type="number" name="item_unit_price[]" min="0" step="0.01" value="<?= htmlspecialchars($formItem['unit_price']) ?>" >
+        <?php if ($stockPart !== null): ?>
+        <input type="hidden" name="item_unit_price[]" value="0">
+    <?php else: ?>
+        <input type="number" name="item_unit_price[]" min="0" step="0.01" value="<?= htmlspecialchars($formItem['unit_price']) ?>">
+    <?php endif; ?>
         </td>
        <td class="p5">
     	<input type="number" name="item_quantity[]" min="0.01" step="0.01" value="<?= htmlspecialchars($formItem['quantity']) ?>">
