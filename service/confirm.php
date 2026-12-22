@@ -81,10 +81,11 @@ $car = requireServiceCar(
  * ├── car_id
  * └── entry
  */
-if (
-    !isset($_SESSION['service_pending_entry']) ||
-    !is_array($_SESSION['service_pending_entry'])
-) {
+$pendingEntry =
+    $_SESSION['service_pending_entries'][(string)$userId][(string)$carId]
+    ?? null;
+
+if (!is_array($pendingEntry)) {
 
     header(
         'Location: /service/add.php?car='
