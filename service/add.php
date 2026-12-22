@@ -1015,7 +1015,7 @@ if (
 .stock-part-picker-trigger {
     display: block;
     width: 100%;
-    padding: 8px 10px;
+    padding: 5px 10px;
     background: #ffffff !important;
     color: #000000 !important;
     border: 2px solid;
@@ -1178,7 +1178,7 @@ if (
 														</table>
 														<table align="center" class="table-border" style="width:100%;">
 															<tr>
-																<td class="pl10 epc-text row-odd p5 text-left" style="background-color:#bb271a;color:#ffffff;width:100%;text-align:center;">Adatok
+																<td class="pl10 epc-text row-odd p10 text-left" style="background-color:#bb271a;color:#ffffff;width:100%;text-align:center;">Adatok
 																</td>
 															</tr>
 														</table>
@@ -1233,17 +1233,17 @@ if (
 														<div id="detailed-section" style="display:none;">
 														<table id="items-table" align="center" class="servicestable2 table-border" style="width:100%;">
     														<tr>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:18%;">Cikkszám
+        														<td class="epc-text p10" style="background-color:#bb271a;color:#ffffff;width:18%;">Cikkszám
         														</td>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:28%;">Megnevezés
+        														<td class="epc-text p10" style="background-color:#bb271a;color:#ffffff;width:28%;">Megnevezés
         														</td>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:13%;">Egységár
+        														<td class="epc-text p10" style="background-color:#bb271a;color:#ffffff;width:13%;">Egységár
        															</td>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:7%;">Mennyiség
+        														<td class="epc-text p10" style="background-color:#bb271a;color:#ffffff;width:7%;">Mennyiség
         														</td>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:7%;">Mértékegység
+        														<td class="epc-text p10" style="background-color:#bb271a;color:#ffffff;width:7%;">Mértékegység
         														</td>
-        														<td class="epc-text p5" style="background-color:#bb271a;color:#ffffff;width:13%;">Összesen
+        														<td class="epc-text p10" style="background-color:#bb271a;color:#ffffff;width:13%;">Összesen
        															</td>
         														<td style="background-color:#bb271a;color:#ffffff;width:100px;">
         														</td>
@@ -1300,8 +1300,13 @@ if (!empty($formItem['stock_id'])) {
    		<?php endif; ?>
 		</td>
 		<td class="p5 textv-center removebutton">
-		<button type="button" class="service-item-delete" onclick="removeServiceItem(this)"> − Törlés
-    	</button>
+		<button
+                type="button"
+                class="service-item-delete"
+                onclick="removeServiceItem(this)"
+            >
+                − Törlés
+            </button>
 		</td>
     </tr>
 <?php endforeach; ?>
@@ -1333,7 +1338,7 @@ if (!empty($formItem['stock_id'])) {
                                                     	<td style="padding:20px;text-align:center;">
 														<table align="center" class="table-border" style="width:100%;">
 															<tr>
-																<td class="pl10 epc-text row-odd p5 text-left" style="background-color:#bb271a;color:#ffffff;width:100%;text-align:center;">Munkadíj
+																<td class="pl10 epc-text row-odd p10 text-left" style="background-color:#bb271a;color:#ffffff;width:100%;text-align:center;">Munkadíj
 																</td>
 															</tr>
 														</table>
@@ -1504,7 +1509,16 @@ function addStockServiceItem()
             <input type="hidden" name="item_unit_price[]" value="0">
         </td>
 
-        <td class="p5"></td>
+        <td class="p5">
+        <input
+        type="number"
+        class="stock-item-price"
+        value=""
+        readonly
+        tabindex="-1"
+        style="background-color: #eeeeee;"
+    >
+    	</td>
 
         <td class="p5">
             <input
@@ -1522,7 +1536,16 @@ function addStockServiceItem()
             <input type="hidden" name="item_unit[]" value="">
         </td>
 
-        <td class="p5"></td>
+        <td class="p5">
+        <input
+        type="number"
+        class="stock-item-price"
+        value=""
+        readonly
+        tabindex="-1"
+        style="background-color: #eeeeee;"
+    >
+    	</td>
 
         <td class="p5 textv-center">
             <button
@@ -1859,7 +1882,12 @@ function addServiceItem()
 		</td>
 
         <td class="textv-center">
-            <button type="button" class="service-item-delete" onclick="removeServiceItem(this)"> − Törlés
+            <button
+                type="button"
+                class="service-item-delete"
+                onclick="removeServiceItem(this)"
+            >
+                − Törlés
             </button>
         </td>
     `;
