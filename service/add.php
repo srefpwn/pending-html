@@ -701,10 +701,6 @@ if ($stockPart === null) {
                     $quantity =
                         (float)$quantityRaw;
 
-                    $unitPrice =
-                        (float)$unitPriceRaw;
-
-
                     /*
                      * Egész értékek tisztítása
                      */
