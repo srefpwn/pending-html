@@ -112,6 +112,18 @@ $vin = (string)(
 $carParts = loadCarParts($userId, $carId);
 
 /*
+ * Készletelemek indexelése ID alapján
+ */
+
+$carPartsById = [];
+
+foreach ($carParts as $part) {
+    if (isset($part['id'])) {
+        $carPartsById[(int)$part['id']] = $part;
+    }
+}
+
+/*
  * Csak a pozitív készletmennyiségű
  * alkatrészek megjelenítéséhez
  */
