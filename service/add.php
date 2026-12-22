@@ -754,6 +754,9 @@ if ($stockPart !== null) {
 
     'name' =>
         $itemName,
+        
+    'stock_id' =>
+        $stockId > 0 ? $stockId : null,
 
     'quantity' =>
         $quantity,
