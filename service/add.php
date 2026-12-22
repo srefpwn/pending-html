@@ -1012,6 +1012,44 @@ if (
     cursor: pointer;
 }
 
+.stock-part-picker-trigger {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: none !important;
+    font: inherit;
+    font-weight: normal;
+    text-align: left;
+    cursor: pointer;
+}
+
+.stock-part-picker-trigger::after {
+    content: "▼";
+    position: absolute;
+    right: 7px;
+    top: 60%;
+    transform: translateY(-50%);
+    font-size: 9px;
+    color: #000000;
+    pointer-events: none;
+}
+
+.stock-part-picker-trigger:hover,
+.stock-part-picker-trigger:focus {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    outline: none;
+}
+
+.stock-part-selected-name {
+    color: #000000;
+}
+
 .stock-part-options {
     display: none;
     position: absolute;
@@ -1035,6 +1073,7 @@ if (
     padding: 6px 8px;
     background: #eeeeee;
     font-weight: bold;
+    color: #000000;
 }
 
 .stock-part-option {
