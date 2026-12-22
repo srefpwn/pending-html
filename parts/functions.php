@@ -20,6 +20,158 @@ function getPartCategories(): array
         'Egyéb'
     ];
 }
+
+/**
+ * Alkatrészlista módosítása közös zárolással és biztonságos mentéssel.
+ *
+ * A módosító callback referenciaként kapja meg az alkatrészek tömbjét.
+ * Csak sikeres callback esetén történik mentés.
+ */
+function modifyCarParts(
+    int $userId,
+    int $carId,
+    callable $modifier
+): array {
+    if ($userId <= 0 || $carId <= 0) {
+        return [
+            'success' => false,
+            'error' => 'Érvénytelen felhasználó- vagy autóazonosító.'
+        ];
+    }
+
+    $partsDir = $_SERVER['DOCUMENT_ROOT']
+        . '/data/parts/'
+        . $userId;
+
+    if (
+        !is_dir($partsDir) &&
+        !mkdir($partsDir, 0750, true) &&
+        !is_dir($partsDir)
+    ) {
+        return [
+            'success' => false,
+            'error' => 'Nem sikerült létrehozni az alkatrészek mappáját.'
+        ];
+    }
+
+    $partsFile = $partsDir . '/' . $carId . '.json';
+    $lockFile = $partsFile . '.lock';
+
+    $lock = @fopen($lockFile, 'c');
+
+    if ($lock === false) {
+        return [
+            'success' => false,
+            'error' => 'Nem sikerült megnyitni a készlet zárolófájlját.'
+        ];
+    }
+
+    $tempFile = null;
+
+    if (!flock($lock, LOCK_EX)) {
+        fclose($lock);
+
+        return [
+            'success' => false,
+            'error' => 'Nem sikerült zárolni az alkatrészlistát.'
+        ];
+    }
+
+    try {
+        $parts = [];
+
+        if (is_file($partsFile)) {
+            $contents = file_get_contents($partsFile);
+
+            if ($contents === false) {
+                throw new RuntimeException(
+                    'Nem sikerült beolvasni az alkatrészfájlt.'
+                );
+            }
+
+            if (trim($contents) !== '') {
+                $decoded = json_decode($contents, true);
+
+                if (
+                    json_last_error() !== JSON_ERROR_NONE ||
+                    !is_array($decoded)
+                ) {
+                    throw new RuntimeException(
+                        'Az alkatrészfájl tartalma hibás.'
+                    );
+                }
+
+                $parts = $decoded;
+            }
+        }
+
+        $result = $modifier($parts);
+
+        if (
+            !is_array($result) ||
+            empty($result['success'])
+        ) {
+            return is_array($result)
+                ? $result
+                : [
+                    'success' => false,
+                    'error' => 'A készletmódosítás sikertelen.'
+                ];
+        }
+
+        $json = json_encode(
+            $parts,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+        );
+
+        if ($json === false) {
+            throw new RuntimeException(
+                'Nem sikerült előkészíteni a készlet mentését.'
+            );
+        }
+
+        $tempFile = tempnam($partsDir, 'parts_tmp_');
+
+        if ($tempFile === false) {
+            throw new RuntimeException(
+                'Nem sikerült létrehozni az ideiglenes fájlt.'
+            );
+        }
+
+        $written = file_put_contents($tempFile, $json, LOCK_EX);
+
+        if ($written !== strlen($json)) {
+            throw new RuntimeException(
+                'Az ideiglenes készletfájl írása nem sikerült.'
+            );
+        }
+
+        if (!rename($tempFile, $partsFile)) {
+            throw new RuntimeException(
+                'A készletfájl véglegesítése nem sikerült.'
+            );
+        }
+
+        $tempFile = null;
+
+        return $result;
+
+    } catch (Throwable $e) {
+        return [
+            'success' => false,
+            'error' => $e->getMessage()
+        ];
+
+    } finally {
+        if ($tempFile !== null && is_file($tempFile)) {
+            unlink($tempFile);
+        }
+
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
 /**
  * Egy autó alkatrészlistájának betöltése.
  *
