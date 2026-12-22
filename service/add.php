@@ -1266,6 +1266,7 @@ function addStockServiceItem()
             </span>
             <input type="hidden" name="item_stock_id[]" value="">
             <input type="hidden" name="item_part_number[]" value="">
+            <input type="hidden" name="item_stock_id[]" value=""">
             <input type="hidden" name="item_name[]" value="">
             <input type="hidden" name="item_unit_price[]" value="">
         </td>
@@ -1273,14 +1274,7 @@ function addStockServiceItem()
         <td class="p5"></td>
 
         <td class="p5">
-            <input
-                type="number"
-                name="item_quantity[]"
-                min="0.01"
-                step="0.01"
-                value="1"
-                required
-            >
+            <input type="number" name="item_quantity[]" min="0.01" step="0.01" value="1" required>
         </td>
 
         <td class="p5">
