@@ -183,22 +183,6 @@ if (!$result['success']) {
     exit;
 }
 
-                flock($file, LOCK_UN);
-                fclose($file);
-
-                if ($formError === '') {
-                    $params = ['car' => $carId];
-
-                    if (
-                        isAdmin()
-                        && $userId !== (int)($_SESSION['user_id'] ?? 0)
-                    ) {
-                        $params['user_id'] = $userId;
-                    }
-
-                    header('Location: /parts/?' . http_build_query($params));
-                    exit;
-                }
             }
         }
     }
