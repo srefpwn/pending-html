@@ -1446,8 +1446,8 @@ function addStockServiceItem()
     );
 
     quantityInput.addEventListener('input', function () {
-        updateStockQuantityLimits();
-    });
+    	enforceStockQuantityLimit(quantityInput);
+	});
 
     select.addEventListener('change', function () {
         updateStockServiceItem(select);
@@ -1456,6 +1456,24 @@ function addStockServiceItem()
     table.appendChild(row);
 
     updateServiceItemRows();
+}
+
+function enforceStockQuantityLimit(quantityInput)
+{
+    updateStockQuantityLimits();
+
+    const maxQuantity = parseFloat(quantityInput.max);
+    const enteredQuantity = parseFloat(quantityInput.value);
+
+    if (
+        Number.isFinite(maxQuantity) &&
+        Number.isFinite(enteredQuantity) &&
+        enteredQuantity > maxQuantity
+    ) {
+        quantityInput.value = maxQuantity;
+
+        updateStockQuantityLimits();
+    }
 }
 
 function updateStockQuantityLimits()
@@ -1560,7 +1578,7 @@ function updateStockServiceItem(select)
         option.dataset.unit === 'l' ? 'L' : option.dataset.unit;
 
     quantityInput.value = 1;
-	updateStockQuantityLimits();
+	enforceStockQuantityLimit(quantityInput);
 }
 
 /*
