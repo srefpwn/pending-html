@@ -115,8 +115,16 @@ if (
 ) {
 
     unset(
-        $_SESSION['service_pending_entry']
+    $_SESSION['service_pending_entries'][(string)$userId][(string)$carId]
+);
+
+if (
+    empty($_SESSION['service_pending_entries'][(string)$userId])
+) {
+    unset(
+        $_SESSION['service_pending_entries'][(string)$userId]
     );
+}
 
     denyAccess();
 }
@@ -130,9 +138,17 @@ if (
     (int)$pending['car_id'] !== $carId
 ) {
 
+   unset(
+    $_SESSION['service_pending_entries'][(string)$userId][(string)$carId]
+);
+
+if (
+    empty($_SESSION['service_pending_entries'][(string)$userId])
+) {
     unset(
-        $_SESSION['service_pending_entry']
+        $_SESSION['service_pending_entries'][(string)$userId]
     );
+}
 
     denyAccess();
 }
@@ -146,9 +162,17 @@ if (
     !is_array($pending['entry'])
 ) {
 
+unset(
+    $_SESSION['service_pending_entries'][(string)$userId][(string)$carId]
+);
+
+if (
+    empty($_SESSION['service_pending_entries'][(string)$userId])
+) {
     unset(
-        $_SESSION['service_pending_entry']
+        $_SESSION['service_pending_entries'][(string)$userId]
     );
+}
 
     denyAccess();
 }
