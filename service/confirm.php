@@ -2,7 +2,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/init.php';
 require_once __DIR__ . '/functions.php';
-
+require_once $_SERVER['DOCUMENT_ROOT'] . '/parts/functions.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/navigation.php';
 
 /*
