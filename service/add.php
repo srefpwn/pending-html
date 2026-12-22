@@ -941,6 +941,9 @@ if (
 
     $itemNames =
         $_POST['item_name'] ?? [];
+        
+    $stockIds =
+    $_POST['item_stock_id'] ?? [];
 
     $quantities =
         $_POST['item_quantity'] ?? [];
@@ -969,6 +972,9 @@ if (
 
             'name' =>
                 (string)($itemNames[$i] ?? ''),
+                
+        	'stock_id' => 
+        		(int)($stockIds[$i] ?? 0),
 
             'quantity' =>
                 (string)($quantities[$i] ?? ''),
