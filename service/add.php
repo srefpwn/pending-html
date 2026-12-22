@@ -589,6 +589,12 @@ if ($messageType !== 'error') {
                     
                     $stockId = (int)($stockIds[$i] ?? 0);
                     
+                    if ($stockId > 0 && ($_POST['title'] ?? '') !== 'Szerviz') {
+    					$message = 'Készletből alkatrész kizárólag Szerviz bejegyzéshez használható.';
+    					$messageType = 'error';
+    					break;
+					}
+                    
                     /*
 					 * Készletes alkatrész ellenőrzése
 					 */
