@@ -574,6 +574,8 @@ if ($messageType !== 'error') {
                     );
                     
                     $itemUnit = (string)($itemUnits[$i] ?? 'db');
+                    
+                    $stockId = (int)($stockIds[$i] ?? 0);
 
 					if (!in_array($itemUnit, ['db', 'l', 'kg'], true)) {
     					$message = 'Érvénytelen mértékegység.';
