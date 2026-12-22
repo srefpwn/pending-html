@@ -562,6 +562,7 @@ if ($messageType !== 'error') {
     				count($stockIds)
                 );
 
+				$stockUsage = [];
 
                 for (
                     $i = 0;
