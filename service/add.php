@@ -1993,6 +1993,27 @@ if (categorySelect) {
 
 toggleServiceItemSource();
 
+// Nyitott készletválasztók bezárása külső kattintásra.
+document.addEventListener('click', function (event) {
+
+    document.querySelectorAll(
+        '.stock-part-picker.is-open'
+    ).forEach(function (picker) {
+
+        if (!picker.contains(event.target)) {
+
+            picker.classList.remove('is-open');
+
+            picker.querySelector(
+                '.stock-part-picker-trigger'
+            ).setAttribute('aria-expanded', 'false');
+
+        }
+
+    });
+
+});
+
         updateServiceItemRows();
         
         const stockRows = document.querySelectorAll(
