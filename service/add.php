@@ -1203,7 +1203,9 @@ if (!empty($formItem['stock_id'])) {
     	</span>
 		</td>
         <td class="p5">
-    	<input type="number" class="item-total-price" readonly>
+    	<?php if ($stockPart === null): ?>
+        <input type="number" class="item-total-price" readonly>
+   		<?php endif; ?>
 		</td>
 		<td class="p5 textv-center removebutton">
    		<?php if ($index > 0): ?>
