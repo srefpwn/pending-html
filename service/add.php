@@ -618,7 +618,7 @@ if ($messageType !== 'error') {
     					$itemUnit = (string)($stockPart['unit'] ?? '');
 					}
 
-					if (!in_array($itemUnit, ['db', 'l', 'kg'], true)) {
+					if (!in_array($itemUnit, ['db', 'l'], true)) {
     					$message = 'Érvénytelen mértékegység.';
     					$messageType = 'error';
     					break;
