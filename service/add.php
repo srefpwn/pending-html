@@ -999,6 +999,68 @@ if (
     	<link href="/css.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="/scripts/jquery.min.js"></script>
 		<script type="text/javascript" src="/scripts/jquery.timers-1.1.2.js"></script>
+<style>
+.stock-part-picker {
+    position: relative;
+    width: 100%;
+}
+
+.stock-part-picker-trigger {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    cursor: pointer;
+}
+
+.stock-part-options {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #999999;
+    z-index: 1000;
+    text-align: left;
+}
+
+.stock-part-picker.is-open .stock-part-options {
+    display: block;
+}
+
+.stock-part-group {
+    padding: 6px 8px;
+    background: #eeeeee;
+    font-weight: bold;
+}
+
+.stock-part-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    background: #ffffff;
+    color: #000000;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.stock-part-option:hover {
+    background: #eeeeee;
+}
+
+.stock-part-option-quantity {
+    color: green;
+    white-space: nowrap;
+}
+</style>
 </head>
 <body>
 <table class="table-100-center site-bg">
