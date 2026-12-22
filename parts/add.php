@@ -112,7 +112,7 @@ if ($partUnit === 'db') {
         $quantity = (int)$quantityInput;
     }
 
-} elseif (in_array($partUnit, ['l', 'kg'], true)) {
+} elseif (in_array($partUnit, ['l'], true)) {
 
     if (preg_match('/^\d+(?:[.,]\d)?$/D', $quantityInput)) {
         $quantity = (float)str_replace(',', '.', $quantityInput);
@@ -132,81 +132,56 @@ if ($partUnit === 'db') {
 
     $formError = 'A mennyiségnek nullánál nagyobb, a választott mértékegységnek megfelelő értéknek kell lennie.';
 } else {
-        $partsDir = $_SERVER['DOCUMENT_ROOT']
-            . '/data/parts/' . $userId;
+        $result = modifyCarParts(
+    $userId,
+    $carId,
+    function (&$parts) use (
+        $partNumber,
+        $partName,
+        $partCategory,
+        $partUnit,
+        $quantity
+    ): array {
 
-        $partsFile = $partsDir . '/' . $carId . '.json';
+        $maxId = 0;
 
-        if (
-            !is_dir($partsDir)
-            && !mkdir($partsDir, 0750, true)
-            && !is_dir($partsDir)
-        ) {
-            $formError = 'Nem sikerült létrehozni az alkatrészek mappáját.';
-        } else {
-            $file = @fopen($partsFile, 'c+');
+        foreach ($parts as $part) {
+            if (isset($part['id']) && is_numeric($part['id'])) {
+                $maxId = max($maxId, (int)$part['id']);
+            }
+        }
 
-            if ($file === false) {
-                $formError = 'Az alkatrészfájl nem nyitható meg írásra.';
-            } elseif (!flock($file, LOCK_EX)) {
-                fclose($file);
-                $formError = 'Nem sikerült zárolni az alkatrészfájlt.';
-            } else {
-                $contents = stream_get_contents($file);
-                $parts = [];
+        $parts[] = [
+            'id' => $maxId + 1,
+            'part_number' => $partNumber,
+            'name' => $partName,
+            'category' => $partCategory,
+            'unit' => $partUnit,
+            'quantity' => $quantity
+        ];
 
-                if ($contents === false) {
-                    $formError = 'Nem sikerült beolvasni az alkatrészfájlt.';
-                } elseif (trim($contents) !== '') {
-                    $decoded = json_decode($contents, true);
+        return [
+            'success' => true,
+            'error' => ''
+        ];
+    }
+);
 
-                    if (
-                        json_last_error() !== JSON_ERROR_NONE
-                        || !is_array($decoded)
-                    ) {
-                        $formError = 'Az alkatrészfájl tartalma hibás.';
-                    } else {
-                        $parts = $decoded;
-                    }
-                }
+if (!$result['success']) {
+    $formError = $result['error'];
+} else {
+    $params = ['car' => $carId];
 
-                if ($formError === '') {
-                    $maxId = 0;
+    if (
+        isAdmin()
+        && $userId !== (int)($_SESSION['user_id'] ?? 0)
+    ) {
+        $params['user_id'] = $userId;
+    }
 
-                    foreach ($parts as $part) {
-                        if (isset($part['id']) && is_numeric($part['id'])) {
-                            $maxId = max($maxId, (int)$part['id']);
-                        }
-                    }
-
-                    $parts[] = [
-                        'id' => $maxId + 1,
-                        'part_number' => $partNumber,
-                        'name' => $partName,
-    					'category' => $partCategory,
-						'unit' => $partUnit,
-                        'quantity' => $quantity
-                    ];
-
-                    $json = json_encode(
-                        $parts,
-                        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
-                    );
-
-                    if ($json === false) {
-                        $formError = 'Nem sikerült előkészíteni a mentést.';
-                    } else {
-                        rewind($file);
-
-                        if (
-                            ftruncate($file, 0) === false
-                            || fwrite($file, $json) === false
-                            || !fflush($file)
-                        ) {
-                            $formError = 'Az alkatrész mentése nem sikerült.';
-                        }
-                    }
-                }
+    header('Location: /parts/?' . http_build_query($params));
+    exit;
+}
 
                 flock($file, LOCK_UN);
                 fclose($file);
