@@ -1266,7 +1266,6 @@ function addStockServiceItem()
             </span>
             <input type="hidden" name="item_stock_id[]" value="">
             <input type="hidden" name="item_part_number[]" value="">
-            <input type="hidden" name="item_stock_id[]" value=""">
             <input type="hidden" name="item_name[]" value="">
             <input type="hidden" name="item_unit_price[]" value="">
         </td>
@@ -1447,36 +1446,20 @@ function addServiceItem()
      */
     row.innerHTML = `
         <td class="p5">
-            <input
-                type="text"
-                name="item_part_number[]"
-            >
+            <input type="text" name="item_part_number[]">
+            <input type="hidden" name="item_stock_id[]" value="">
         </td>
 
         <td class="p5">
-            <input
-                type="text"
-                name="item_name[]"
-            >
+            <input type="text" name="item_name[]">
         </td>
 
         <td class="p5">
-            <input
-                type="number"
-                name="item_unit_price[]"
-                min="0"
-                step="0.01"
-            >
+            <input type="number" name="item_unit_price[]" min="0" step="0.01">
         </td>
 
         <td class="p5">
-            <input
-                type="number"
-                name="item_quantity[]"
-                min="0.01"
-                step="0.01"
-                value="1"
-            >
+            <input type="number" name="item_quantity[]" min="0.01" step="0.01" value="1">
         </td>
         <td class="p5">
    		<span class="select-wrapper2">
@@ -1487,20 +1470,11 @@ function addServiceItem()
     	</span>
 		</td>
         <td class="p5">
-    	<input
-        type="number"
-        class="item-total-price"
-        readonly
-    	>
+    	<input type="number" class="item-total-price" readonly>
 		</td>
 
         <td class="textv-center">
-            <button
-                type="button"
-                class="service-item-delete"
-                onclick="removeServiceItem(this)"
-            >
-                − Törlés
+            <button type="button" class="service-item-delete" onclick="removeServiceItem(this)"> − Törlés
             </button>
         </td>
     `;
