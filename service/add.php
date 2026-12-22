@@ -1559,8 +1559,8 @@ function updateStockServiceItem(select)
     row.querySelector('.stock-item-unit').textContent =
         option.dataset.unit === 'l' ? 'L' : option.dataset.unit;
 
-    quantityInput.max = option.dataset.quantity;
     quantityInput.value = 1;
+	updateStockQuantityLimits();
 }
 
 /*
@@ -1678,6 +1678,8 @@ function addServiceItem()
      * Sorok frissítése.
      */
     updateServiceItemRows();
+    
+    updateStockQuantityLimits();
 }
 
 
