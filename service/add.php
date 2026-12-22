@@ -716,6 +716,35 @@ if ($stockPart === null) {
                     ) {
                         $unitPrice = (int)$unitPrice;
                     }
+                    /*
+ * Készletmennyiség ellenőrzése
+ */
+if ($stockPart !== null) {
+
+    $availableQuantity =
+        $stockPart['quantity'] ?? null;
+
+    if (
+        !is_numeric($availableQuantity) ||
+        (float)$availableQuantity <= 0
+    ) {
+        $message = 'A készletmennyiség érvénytelen.';
+        $messageType = 'error';
+        break;
+    }
+
+    $stockUsage[$stockId] =
+        ($stockUsage[$stockId] ?? 0) + (float)$quantity;
+
+    if (
+        $stockUsage[$stockId] >
+        (float)$availableQuantity + 0.0000001
+    ) {
+        $message = 'A kiválasztott alkatrészből nincs elegendő készlet.';
+        $messageType = 'error';
+        break;
+    }
+}
 
 
                     $items[] = [
