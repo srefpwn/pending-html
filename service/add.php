@@ -1709,6 +1709,8 @@ function removeServiceItem(button)
      * Sorok újrarendezése.
      */
     updateServiceItemRows();
+    
+    updateStockQuantityLimits();
 }
 
 
