@@ -1314,7 +1314,7 @@ if (!empty($formItem['stock_id'])) {
 </table>
 														<table align="center" class="table-border" style="margin-top:5px;">
     														<tr>
-        														<td id="service-item-source-cell" class="textv-center p5" style="<?= (($_POST['title'] ?? 'Szerviz') === 'Szerviz') ? '' : 'display:none;' ?>">
+        														<td id="service-item-source-cell" class="textv-center p5" style="<?= (($_POST['title'] ?? 'Szerviz') === 'Szerviz') ? '' : 'display:none;' ?> padding-left:5px;padding-right:5px;background-color:#cccccc;">
         														<span class="select-wrapper2">
             													<select id="service-item-source">
                 													<option value="new">Új alkatrész</option>
@@ -1322,7 +1322,7 @@ if (!empty($formItem['stock_id'])) {
             													</select>
             													</span>
         														</td>
-        														<td class="textv-center p5">
+        														<td class="textv-center" style="padding-left:5px;">
             													<button type="button" onclick="addServiceItem()"> + Alkatrész hozzáadása
             													</button>
         														</td>
@@ -1547,7 +1547,7 @@ function addStockServiceItem()
     >
     	</td>
 
-        <td class="p5 textv-center">
+        <td class="textv-center">
             <button
                 type="button"
                 class="service-item-delete"
