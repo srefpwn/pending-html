@@ -1166,6 +1166,9 @@ if (!empty($formItem['stock_id'])) {
         </td>
         <td class="p5">
         <input type="text" name="item_name[]" value="<?= htmlspecialchars($formItem['name']) ?>" <?= $stockPart !== null ? 'readonly' : '' ?>>
+        <?php if ($stockPart !== null): ?>
+        <span class="stock-available-quantity" style="color: green;"></span>
+   		<?php endif; ?>
         </td>
         <td class="p5">
         <?php if ($stockPart !== null): ?>
