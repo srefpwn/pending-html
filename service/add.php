@@ -1459,6 +1459,58 @@ function toggleServiceItemSource()
     }
 }
 
+function updateServiceCategoryLock()
+{
+    const categorySelect = document.getElementById(
+        'service-entry-category'
+    );
+
+    if (!categorySelect || !categorySelect.form) {
+        return;
+    }
+
+    const stockIds = document.querySelectorAll(
+        '#items-table input[name="item_stock_id[]"]'
+    );
+
+    const hasStockPart = Array.from(stockIds).some(
+        function (input) {
+            return Number(input.value) > 0;
+        }
+    );
+
+    const form = categorySelect.form;
+
+    let hiddenTitle = form.querySelector(
+        'input[type="hidden"][name="title"]'
+    );
+
+    if (hasStockPart) {
+
+        categorySelect.value = 'Szerviz';
+        categorySelect.disabled = true;
+        categorySelect.removeAttribute('name');
+
+        if (!hiddenTitle) {
+            hiddenTitle = document.createElement('input');
+            hiddenTitle.type = 'hidden';
+            hiddenTitle.name = 'title';
+            form.appendChild(hiddenTitle);
+        }
+
+        hiddenTitle.value = 'Szerviz';
+
+    } else {
+
+        categorySelect.disabled = false;
+        categorySelect.name = 'title';
+
+        if (hiddenTitle) {
+            hiddenTitle.remove();
+        }
+    }
+}
+
 const stockPartsByCategory = <?= json_encode(
     $availableCarPartsByCategory,
     JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
@@ -1755,6 +1807,8 @@ if (availableLabel) {
 
     row.querySelector('input[name="item_stock_id[]"]').value =
         option.dataset.id;
+        
+    updateServiceCategoryLock();
 
     row.querySelector('input[name="item_part_number[]"]').value =
         option.dataset.partNumber;
@@ -1928,7 +1982,7 @@ function removeServiceItem(button)
      * Sor törlése.
      */
     row.remove();
-
+	updateServiceCategoryLock();
 
     /*
      * Sorok újrarendezése.
@@ -2059,6 +2113,7 @@ if (categorySelect) {
 }
 
 toggleServiceItemSource();
+updateServiceCategoryLock();
 
 // Nyitott készletválasztók bezárása külső kattintásra.
 document.addEventListener('click', function (event) {
