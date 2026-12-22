@@ -584,6 +584,353 @@ function saveServiceData(
 }
 
 /*
+ * Szervizkönyv és készlet együttes mentése.
+ *
+ * Mindkét adatállományt a memóriában módosítjuk,
+ * majd külön ideiglenes fájlokba mentjük.
+ * Az eredeti fájlok csak a sikeres előkészítés után cserélődnek.
+ */
+function saveServiceDataWithStock(
+    string $userId,
+    int $carId,
+    array $serviceData,
+    array $deductions
+): array {
+
+    if (
+        (int)$userId <= 0 ||
+        $carId <= 0 ||
+        !validateServiceData($serviceData, $carId)
+    ) {
+        return [
+            'success' => false,
+            'error' => 'Érvénytelen szervizadatok.'
+        ];
+    }
+
+    $partsDir = $_SERVER['DOCUMENT_ROOT']
+        . '/data/parts/'
+        . (int)$userId;
+
+    $partsFile = $partsDir . '/' . $carId . '.json';
+    $lockFile = $partsFile . '.lock';
+
+    $serviceFile = getServiceFile($userId, $carId);
+
+    $lock = null;
+    $serviceTemp = null;
+    $partsTemp = null;
+
+    try {
+
+        /*
+         * Szervizkönyv mappája
+         */
+        if (!ensureServiceDirectory($userId)) {
+            throw new RuntimeException(
+                'Nem sikerült létrehozni a szervizkönyv mappáját.'
+            );
+        }
+
+        /*
+         * Készlet módosítása csak akkor szükséges,
+         * ha van levonandó alkatrész.
+         */
+        if (!empty($deductions)) {
+
+            if (
+                !is_dir($partsDir) &&
+                !mkdir($partsDir, 0750, true) &&
+                !is_dir($partsDir)
+            ) {
+                throw new RuntimeException(
+                    'Nem sikerült létrehozni a készlet mappáját.'
+                );
+            }
+
+            /*
+             * Közös készletzárolás
+             */
+            $lock = fopen($lockFile, 'c');
+
+            if ($lock === false || !flock($lock, LOCK_EX)) {
+                throw new RuntimeException(
+                    'Nem sikerült zárolni a készletet.'
+                );
+            }
+
+            /*
+             * Aktuális készlet beolvasása
+             */
+            if (!is_file($partsFile)) {
+                throw new RuntimeException(
+                    'A készletfájl nem található.'
+                );
+            }
+
+            $partsJson = file_get_contents($partsFile);
+
+            if (
+                $partsJson === false ||
+                trim($partsJson) === ''
+            ) {
+                throw new RuntimeException(
+                    'A készletfájl nem olvasható vagy üres.'
+                );
+            }
+
+            $parts = json_decode(
+                $partsJson,
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+
+            if (!is_array($parts)) {
+                throw new RuntimeException(
+                    'A készletfájl tartalma hibás.'
+                );
+            }
+
+            /*
+             * Levonandó mennyiségek ellenőrzése
+             */
+            foreach ($deductions as $partId => $quantity) {
+
+                if (
+                    !ctype_digit((string)$partId) ||
+                    (int)$partId <= 0 ||
+                    !is_numeric($quantity) ||
+                    !is_finite((float)$quantity) ||
+                    (float)$quantity <= 0
+                ) {
+                    throw new RuntimeException(
+                        'Érvénytelen készletlevonási adat.'
+                    );
+                }
+
+                $found = false;
+
+                foreach ($parts as $part) {
+
+                    if (
+                        !is_array($part) ||
+                        !isset($part['id']) ||
+                        (int)$part['id'] !== (int)$partId
+                    ) {
+                        continue;
+                    }
+
+                    $found = true;
+
+                    if (
+                        !isset($part['quantity']) ||
+                        !is_numeric($part['quantity']) ||
+                        !is_finite((float)$part['quantity']) ||
+                        (float)$part['quantity']
+                            < (float)$quantity - 0.0000001
+                    ) {
+                        throw new RuntimeException(
+                            'Nincs elegendő készlet a kiválasztott alkatrészből.'
+                        );
+                    }
+
+                    break;
+                }
+
+                if (!$found) {
+                    throw new RuntimeException(
+                        'A kiválasztott alkatrész már nem található a készletben.'
+                    );
+                }
+            }
+
+            /*
+             * Készlet módosítása a memóriában
+             */
+            foreach ($parts as &$part) {
+
+                if (
+                    !is_array($part) ||
+                    !isset($part['id'])
+                ) {
+                    continue;
+                }
+
+                $partId = (int)$part['id'];
+
+                if (!isset($deductions[$partId])) {
+                    continue;
+                }
+
+                $newQuantity =
+                    (float)$part['quantity']
+                    - (float)$deductions[$partId];
+
+                $part['quantity'] =
+                    abs($newQuantity) < 0.0000001
+                        ? 0
+                        : $newQuantity;
+            }
+
+            unset($part);
+
+            /*
+             * Módosított készlet JSON
+             */
+            $partsJson = json_encode(
+                $parts,
+                JSON_PRETTY_PRINT |
+                JSON_UNESCAPED_UNICODE |
+                JSON_UNESCAPED_SLASHES |
+                JSON_THROW_ON_ERROR
+            );
+        }
+
+        /*
+         * Módosított szervizkönyv JSON
+         */
+        $serviceJson = json_encode(
+            $serviceData,
+            JSON_PRETTY_PRINT |
+            JSON_UNESCAPED_UNICODE |
+            JSON_UNESCAPED_SLASHES |
+            JSON_THROW_ON_ERROR
+        );
+
+        /*
+         * Ideiglenes szervizfájl létrehozása
+         */
+        $serviceTemp = tempnam(
+            dirname($serviceFile),
+            'service_tmp_'
+        );
+
+        if ($serviceTemp === false) {
+            throw new RuntimeException(
+                'Nem sikerült létrehozni az ideiglenes szervizfájlt.'
+            );
+        }
+
+        $written = file_put_contents(
+            $serviceTemp,
+            $serviceJson
+        );
+
+        if ($written !== strlen($serviceJson)) {
+            throw new RuntimeException(
+                'A szervizfájl ideiglenes mentése sikertelen.'
+            );
+        }
+
+        /*
+         * Szervizfájl jogosultságai
+         */
+        $serviceMode = is_file($serviceFile)
+            ? (fileperms($serviceFile) & 0777)
+            : 0640;
+
+        if (!chmod($serviceTemp, $serviceMode)) {
+            throw new RuntimeException(
+                'Nem sikerült beállítani a szervizfájl jogosultságait.'
+            );
+        }
+
+        /*
+         * Ideiglenes készletfájl létrehozása
+         */
+        if (!empty($deductions)) {
+
+            $partsTemp = tempnam(
+                $partsDir,
+                'parts_tmp_'
+            );
+
+            if ($partsTemp === false) {
+                throw new RuntimeException(
+                    'Nem sikerült létrehozni az ideiglenes készletfájlt.'
+                );
+            }
+
+            $written = file_put_contents(
+                $partsTemp,
+                $partsJson
+            );
+
+            if ($written !== strlen($partsJson)) {
+                throw new RuntimeException(
+                    'A készlet ideiglenes mentése sikertelen.'
+                );
+            }
+
+            $partsMode = fileperms($partsFile) & 0777;
+
+            if (!chmod($partsTemp, $partsMode)) {
+                throw new RuntimeException(
+                    'Nem sikerült beállítani a készletfájl jogosultságait.'
+                );
+            }
+        }
+
+        /*
+         * Mindkét ideiglenes fájl sikeresen elkészült.
+         * Eredeti fájlok cseréje.
+         */
+        if (!empty($deductions)) {
+
+            if (!rename($partsTemp, $partsFile)) {
+                throw new RuntimeException(
+                    'A készletfájl véglegesítése sikertelen.'
+                );
+            }
+
+            $partsTemp = null;
+        }
+
+        if (!rename($serviceTemp, $serviceFile)) {
+            throw new RuntimeException(
+                'A szervizfájl véglegesítése sikertelen.'
+            );
+        }
+
+        $serviceTemp = null;
+
+        return [
+            'success' => true,
+            'error' => ''
+        ];
+
+    } catch (Throwable $e) {
+
+        return [
+            'success' => false,
+            'error' => $e->getMessage()
+        ];
+
+    } finally {
+
+        /*
+         * Megmaradt ideiglenes fájlok törlése
+         */
+        if ($serviceTemp !== null && is_file($serviceTemp)) {
+            unlink($serviceTemp);
+        }
+
+        if ($partsTemp !== null && is_file($partsTemp)) {
+            unlink($partsTemp);
+        }
+
+        /*
+         * Készletzárolás feloldása
+         */
+        if (is_resource($lock)) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+}
+
+/*
  * Következő szervizbejegyzés ID
  */
 function getNextServiceEntryId(
@@ -803,4 +1150,3 @@ function getServiceContext(
         'car' => $car
     ];
 }
-
