@@ -1121,7 +1121,7 @@ if (empty($formItems)) {
 																</td>
 																<td class="row-even p5">
 																<span class="select-wrapper2">
-                                                                <select name="title" required>
+                                                                <select name="title" id="service-entry-category" required>
                                                                    	<option value="Szerviz" <?= (($_POST['title'] ?? 'Szerviz') === 'Szerviz') ? 'selected' : '' ?>>Szerviz</option>
     																<option value="Alkatrész" <?= (($_POST['title'] ?? '') === 'Alkatrész') ? 'selected' : '' ?>>Alkatrész</option>
                                                                 </select>
@@ -1224,7 +1224,7 @@ if (!empty($formItem['stock_id'])) {
 </table>
 														<table align="center" class="table-border" style="margin-top:5px;">
     														<tr>
-        														<td class="textv-center p5">
+        														<td id="service-item-source-cell" class="textv-center p5" style="<?= (($_POST['title'] ?? 'Szerviz') === 'Szerviz') ? '' : 'display:none;' ?>">
         														<span class="select-wrapper2">
             													<select id="service-item-source">
                 													<option value="new">Új alkatrész</option>
@@ -1341,6 +1341,31 @@ function toggleServiceType()
         simpleCostRow.style.display = '';
 
     	laborCostSection.style.display = 'none';
+    }
+}
+
+function toggleServiceItemSource()
+{
+    const category =
+        document.getElementById('service-entry-category');
+
+    const sourceCell =
+        document.getElementById('service-item-source-cell');
+
+    const sourceSelect =
+        document.getElementById('service-item-source');
+
+    if (!category || !sourceCell || !sourceSelect) {
+        return;
+    }
+
+    const isService = category.value === 'Szerviz';
+
+    sourceCell.style.display =
+        isService ? '' : 'none';
+
+    if (!isService) {
+        sourceSelect.value = 'new';
     }
 }
 
@@ -1786,6 +1811,18 @@ document.addEventListener(
     function () {
 
         toggleServiceType();
+        
+        const categorySelect =
+    document.getElementById('service-entry-category');
+
+if (categorySelect) {
+    categorySelect.addEventListener(
+        'change',
+        toggleServiceItemSource
+    );
+}
+
+toggleServiceItemSource();
 
         updateServiceItemRows();
 
