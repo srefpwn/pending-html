@@ -202,6 +202,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
+/*
+ * Készletes alkatrészek ellenőrzése.
+ *
+ * A készletet itt még nem módosítjuk.
+ */
+$stockValidation = [
+    'success' => true,
+    'error' => ''
+];
+
+try {
+
+    $stockParts = loadCarParts(
+        $userId,
+        $carId
+    );
+
+    $stockPartsById = [];
+
+    foreach ($stockParts as $part) {
+        $stockPartsById[(int)$part['id']] = $part;
+    }
+
+    $stockUsage = [];
+
+    foreach (
+        ($entryData['items'] ?? []) as $item
+    ) {
+
+        $stockId = (int)(
+            $item['stock_id'] ?? 0
+        );
+
+        // Kézzel felvitt alkatrész.
+        if ($stockId <= 0) {
+            continue;
+        }
+
+        // Készletből csak Szerviz kategóriánál használható.
+        if (($entryData['title'] ?? '') !== 'Szerviz') {
+            $stockValidation = [
+                'success' => false,
+                'error' => 'Készletes alkatrész csak Szerviz kategóriában használható.'
+            ];
+            break;
+        }
+
+        // Ellenőrizzük, hogy az alkatrész még létezik-e.
+        if (!isset($stockPartsById[$stockId])) {
+            $stockValidation = [
+                'success' => false,
+                'error' => 'A kiválasztott alkatrész már nem található a készletben.'
+            ];
+            break;
+        }
+
+        $stockPart = $stockPartsById[$stockId];
+
+        $quantity = $item['quantity'] ?? null;
+
+        if (
+            !is_numeric($quantity) ||
+            (float)$quantity <= 0
+        ) {
+            $stockValidation = [
+                'success' => false,
+                'error' => 'A készletes alkatrész mennyisége érvénytelen.'
+            ];
+            break;
+        }
+
+        // Az alkatrész adatait is összevetjük a készlettel.
+        if (
+            (string)($item['part_number'] ?? '') !==
+                $stockPart['part_number'] ||
+            (string)($item['name'] ?? '') !==
+                $stockPart['name'] ||
+            (string)($item['unit'] ?? '') !==
+                $stockPart['unit']
+        ) {
+            $stockValidation = [
+                'success' => false,
+                'error' => 'A készletes alkatrész adatai időközben megváltoztak.'
+            ];
+            break;
+        }
+
+        // Az azonos alkatrészhez tartozó mennyiségeket összeadjuk.
+        $stockUsage[$stockId] =
+            ($stockUsage[$stockId] ?? 0) +
+            (float)$quantity;
+    }
+
+    // Összesített készletmennyiség ellenőrzése.
+    if ($stockValidation['success']) {
+
+        foreach ($stockUsage as $stockId => $usedQuantity) {
+
+            $availableQuantity =
+                (float)$stockPartsById[$stockId]['quantity'];
+
+            if (
+                !is_finite($availableQuantity) ||
+                $availableQuantity < 0 ||
+                $usedQuantity >
+                    $availableQuantity + 0.0000001
+            ) {
+                $stockValidation = [
+                    'success' => false,
+                    'error' => 'A kiválasztott alkatrészből már nincs elegendő készlet.'
+                ];
+                break;
+            }
+        }
+    }
+
+} catch (Throwable $e) {
+
+    $stockValidation = [
+        'success' => false,
+        'error' => 'A készlet ellenőrzése sikertelen. Kérjük, próbálja újra.'
+    ];
+}
         /*
          * A szervizkönyv aktuális
          * állapotának betöltése.
@@ -221,9 +344,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         /*
          * Betöltési hiba
          */
-        if (
-            !$serviceResult['success']
-        ) {
+        if (!$stockValidation['success']) {
+
+    $message = $stockValidation['error'];
+    $messageType = 'error';
+
+} elseif (
+    !$serviceResult['success']
+) {
 
             $message =
                 $serviceResult['error']
