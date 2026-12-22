@@ -1375,6 +1375,7 @@ function addStockServiceItem()
     row.innerHTML = `
         <td class="p5" colspan="2">
             <span class="select-wrapper2">
+            <span class="stock-available-quantity" style="color: green;"></span>
                 <select class="stock-part-select" required>
                     <option value="">-- Válassz alkatrészt --</option>
                 </select>
@@ -1536,6 +1537,25 @@ function updateStockQuantityLimits()
             Math.max(0, availableById[stockId] - otherUsage);
 
         quantityInput.max = remainingQuantity;
+        
+        const availableLabel = row.querySelector(
+    '.stock-available-quantity'
+);
+
+if (availableLabel) {
+    const unit = row.querySelector(
+        'input[name="item_unit[]"]'
+    ).value;
+
+    const formattedQuantity =
+        Number.isInteger(remainingQuantity)
+            ? remainingQuantity
+            : remainingQuantity.toFixed(2);
+
+    availableLabel.textContent =
+        '– Elérhető: ' + formattedQuantity +
+        (unit === 'l' ? ' L' : ' db');
+}
     });
 }
 
