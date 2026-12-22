@@ -1248,68 +1248,157 @@ if (
         														<td style="background-color:#bb271a;color:#ffffff;width:100px;">
         														</td>
     														</tr>
+
 <?php foreach ($formItems as $index => $formItem): ?>
 <?php
-$rowClass =
-    ($index % 2 === 0)
-        ? 'row-even'
-        : 'row-odd';
+$rowClass = ($index % 2 === 0) ? 'row-even' : 'row-odd';
+
 $stockPart = null;
 
 if (!empty($formItem['stock_id'])) {
-    $stockPart =
-        $carPartsById[(int)$formItem['stock_id']] ?? null;
+    $stockPart = $carPartsById[(int)$formItem['stock_id']] ?? null;
 }
 ?>
-    <tr class="service-item <?= $rowClass ?>">
-        <td class="p5">
-        <input type="text" name="item_part_number[]" value="<?= htmlspecialchars($formItem['part_number']) ?>" <?= $stockPart !== null ? 'readonly' : '' ?>><input type="hidden" name="item_stock_id[]" value="<?= (int)($formItem['stock_id'] ?? 0) ?>">
-        </td>
-        <td class="p5">
-        <input type="text" name="item_name[]" value="<?= htmlspecialchars($formItem['name']) ?>" <?= $stockPart !== null ? 'readonly' : '' ?>>
-        <?php if ($stockPart !== null): ?>
-        <span class="stock-available-quantity" style="color: green;"></span>
-   		<?php endif; ?>
-        </td>
-        <td class="p5">
-        <?php if ($stockPart !== null): ?>
+
+<tr class="service-item <?= $rowClass ?>">
+
+<?php if ($stockPart !== null): ?>
+
+    <td class="p5" colspan="2">
+        <div class="stock-part-picker">
+            <button
+                type="button"
+                class="stock-part-picker-trigger"
+                aria-expanded="false"
+            >
+                <span class="stock-part-selected-name"><?= htmlspecialchars($formItem['part_number'] . ' – ' . $formItem['name']) ?></span>
+                <span class="stock-available-quantity" style="color: green;"></span>
+            </button>
+            <div class="stock-part-options"></div>
+        </div>
+
+        <input type="hidden" name="item_stock_id[]" value="<?= (int)$formItem['stock_id'] ?>">
+        <input type="hidden" name="item_part_number[]" value="<?= htmlspecialchars($formItem['part_number']) ?>">
+        <input type="hidden" name="item_name[]" value="<?= htmlspecialchars($formItem['name']) ?>">
         <input type="hidden" name="item_unit_price[]" value="0">
-    <?php else: ?>
-        <input type="number" name="item_unit_price[]" min="0" step="0.01" value="<?= htmlspecialchars($formItem['unit_price']) ?>">
-    <?php endif; ?>
-        </td>
-       <td class="p5">
-    	<input type="number" name="item_quantity[]" min="0.01" step="0.01" value="<?= htmlspecialchars($formItem['quantity']) ?>">
-		</td>
-		<td class="p5">
-    <?php if ($stockPart !== null): ?>
-        <?= htmlspecialchars($stockPart['unit']) ?>
-        <input type="hidden" name="item_unit[]" value="<?= htmlspecialchars($stockPart['unit']) ?>">
-    <?php else: ?>
+    </td>
+
+    <td class="p5">
+        <input
+            type="number"
+            class="stock-item-price"
+            value=""
+            readonly
+            tabindex="-1"
+            style="background-color: #eeeeee;"
+        >
+    </td>
+
+    <td class="p5">
+        <input
+            type="number"
+            name="item_quantity[]"
+            min="0.01"
+            step="0.01"
+            value="<?= htmlspecialchars($formItem['quantity']) ?>"
+            required
+        >
+    </td>
+
+    <td class="p5">
+        <input
+            type="text"
+            class="stock-item-unit"
+            value="<?= htmlspecialchars($stockPart['unit'] === 'l' ? 'L' : $stockPart['unit']) ?>"
+            readonly
+            tabindex="-1"
+        >
+        <input
+            type="hidden"
+            name="item_unit[]"
+            value="<?= htmlspecialchars($stockPart['unit']) ?>"
+        >
+    </td>
+
+    <td class="p5">
+        <input
+            type="number"
+            class="stock-item-price"
+            value=""
+            readonly
+            tabindex="-1"
+            style="background-color: #eeeeee;"
+        >
+    </td>
+
+<?php else: ?>
+
+    <td class="p5">
+        <input
+            type="text"
+            name="item_part_number[]"
+            value="<?= htmlspecialchars($formItem['part_number']) ?>"
+        >
+        <input type="hidden" name="item_stock_id[]" value="0">
+    </td>
+
+    <td class="p5">
+        <input
+            type="text"
+            name="item_name[]"
+            value="<?= htmlspecialchars($formItem['name']) ?>"
+        >
+    </td>
+
+    <td class="p5">
+        <input
+            type="number"
+            name="item_unit_price[]"
+            min="0"
+            step="0.01"
+            value="<?= htmlspecialchars($formItem['unit_price']) ?>"
+        >
+    </td>
+
+    <td class="p5">
+        <input
+            type="number"
+            name="item_quantity[]"
+            min="0.01"
+            step="0.01"
+            value="<?= htmlspecialchars($formItem['quantity']) ?>"
+        >
+    </td>
+
+    <td class="p5">
         <span class="select-wrapper2">
             <select name="item_unit[]">
                 <option value="db" <?= ($formItem['unit'] ?? 'db') === 'db' ? 'selected' : '' ?>>db</option>
                 <option value="l" <?= ($formItem['unit'] ?? 'db') === 'l' ? 'selected' : '' ?>>L</option>
             </select>
         </span>
-    <?php endif; ?>
-		</td>
-        <td class="p5">
-    	<?php if ($stockPart === null): ?>
+    </td>
+
+    <td class="p5">
         <input type="number" class="item-total-price" readonly>
-   		<?php endif; ?>
-		</td>
-		<td class="p5 textv-center removebutton">
-		<button
-                type="button"
-                class="service-item-delete"
-                onclick="removeServiceItem(this)"
-            >
-                − Törlés
-            </button>
-		</td>
-    </tr>
+    </td>
+
+<?php endif; ?>
+
+    <td class="p5 textv-center">
+        <button
+            type="button"
+            class="service-item-delete"
+            onclick="removeServiceItem(this)"
+        >
+            − Törlés
+        </button>
+    </td>
+
+</tr>
+
 <?php endforeach; ?>
+
 
 </table>
 														<table align="center" class="table-border" style="margin-top:5px;">
@@ -1687,6 +1776,80 @@ function addStockServiceItem()
 
     updateServiceItemRows();
 }
+
+
+function initializeRestoredStockPicker(row)
+{
+    const picker = row.querySelector('.stock-part-picker');
+    const trigger = picker.querySelector('.stock-part-picker-trigger');
+    const optionsContainer = picker.querySelector('.stock-part-options');
+
+    trigger.addEventListener('click', function () {
+        const isOpen = picker.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    Object.entries(stockPartsByCategory).forEach(
+        function ([category, parts]) {
+
+            if (parts.length === 0) {
+                return;
+            }
+
+            const group = document.createElement('div');
+            group.className = 'stock-part-group';
+            group.textContent = category;
+
+            optionsContainer.appendChild(group);
+
+            parts.forEach(function (part) {
+
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.className = 'stock-part-option';
+
+                option.dataset.id = part.id;
+                option.dataset.partNumber = part.part_number;
+                option.dataset.name = part.name;
+                option.dataset.unit = part.unit;
+                option.dataset.quantity = part.quantity;
+
+                const name = document.createElement('span');
+                name.textContent = part.part_number + ' – ' + part.name;
+
+                const quantity = document.createElement('span');
+                quantity.className = 'stock-part-option-quantity';
+
+                const formattedQuantity =
+                    Number.isInteger(Number(part.quantity))
+                        ? Number(part.quantity)
+                        : Number(part.quantity).toFixed(2);
+
+                quantity.textContent =
+                    'Elérhető: ' + formattedQuantity +
+                    (part.unit === 'l' ? ' L' : ' db');
+
+                option.appendChild(name);
+                option.appendChild(quantity);
+
+                option.addEventListener('click', function () {
+                    updateStockServiceItem(option);
+                });
+
+                optionsContainer.appendChild(option);
+            });
+        }
+    );
+
+    const quantityInput = row.querySelector(
+        'input[name="item_quantity[]"]'
+    );
+
+    quantityInput.addEventListener('input', function () {
+        enforceStockQuantityLimit(quantityInput);
+    });
+}
+
 
 function enforceStockQuantityLimit(quantityInput)
 {
@@ -2148,18 +2311,12 @@ stockRows.forEach(function (row) {
         'input[name="item_stock_id[]"]'
     );
 
-    const quantityInput = row.querySelector(
-        'input[name="item_quantity[]"]'
-    );
-
     if (
         stockIdInput &&
-        stockIdInput.value &&
-        quantityInput
+        Number(stockIdInput.value) > 0 &&
+        row.querySelector('.stock-part-picker')
     ) {
-        quantityInput.addEventListener('input', function () {
-            enforceStockQuantityLimit(quantityInput);
-        });
+        initializeRestoredStockPicker(row);
     }
 });
 
