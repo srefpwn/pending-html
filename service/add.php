@@ -1653,29 +1653,6 @@ function removeServiceItem(button)
      * Sorok újrarendezése.
      */
     updateServiceItemRows();
-
-
-    /*
-     * Ha minden sort töröltünk,
-     * létrehozunk egy új üres első sort.
-     */
-    const table =
-        document.getElementById(
-            'items-table'
-        );
-
-
-    const remainingRows =
-        table.querySelectorAll(
-            'tr.service-item'
-        );
-
-
-    if (remainingRows.length === 0) {
-
-        addServiceItem();
-
-    }
 }
 
 
