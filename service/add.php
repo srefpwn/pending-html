@@ -1439,22 +1439,43 @@ function addStockServiceItem()
 
     row.innerHTML = `
         <td class="p5" colspan="2">
-            <span class="select-wrapper2">
-                <select class="stock-part-select" required>
-                    <option value="">-- Válassz alkatrészt --</option>
-                </select>
-            </span>
-            <span class="stock-available-quantity" style="color: green;"></span>
+            <div class="stock-part-picker">
+
+                <button
+                    type="button"
+                    class="stock-part-picker-trigger"
+                    aria-expanded="false"
+                >
+                    <span class="stock-part-selected-name">
+                        -- Válassz alkatrészt --
+                    </span>
+                    <span
+                        class="stock-available-quantity"
+                        style="color: green;"
+                    ></span>
+                </button>
+
+                <div class="stock-part-options"></div>
+
+            </div>
+
             <input type="hidden" name="item_stock_id[]" value="">
             <input type="hidden" name="item_part_number[]" value="">
             <input type="hidden" name="item_name[]" value="">
-            <input type="hidden" name="item_unit_price[]" value="">
+            <input type="hidden" name="item_unit_price[]" value="0">
         </td>
 
         <td class="p5"></td>
 
         <td class="p5">
-            <input type="number" name="item_quantity[]" min="0.01" step="0.01" value="1" required>
+            <input
+                type="number"
+                name="item_quantity[]"
+                min="0.01"
+                step="0.01"
+                value="1"
+                required
+            >
         </td>
 
         <td class="p5">
@@ -1475,8 +1496,18 @@ function addStockServiceItem()
         </td>
     `;
 
-    const select = row.querySelector('.stock-part-select');
+    const picker = row.querySelector('.stock-part-picker');
+    const trigger = picker.querySelector('.stock-part-picker-trigger');
+    const optionsContainer = picker.querySelector('.stock-part-options');
 
+    // A választó megnyitása és bezárása.
+    trigger.addEventListener('click', function () {
+        const isOpen = picker.classList.toggle('is-open');
+
+        trigger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Kategóriák és alkatrészek létrehozása.
     Object.entries(stockPartsByCategory).forEach(
         function ([category, parts]) {
 
@@ -1484,39 +1515,58 @@ function addStockServiceItem()
                 return;
             }
 
-            const group = document.createElement('optgroup');
-            group.label = '-- ' + category + ' --';
+            const group = document.createElement('div');
+            group.className = 'stock-part-group';
+            group.textContent = category;
+
+            optionsContainer.appendChild(group);
 
             parts.forEach(function (part) {
 
-                const option = document.createElement('option');
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.className = 'stock-part-option';
 
-                option.value = part.id;
-                option.textContent =
-                    part.part_number + ' – ' + part.name;
-
+                option.dataset.id = part.id;
                 option.dataset.partNumber = part.part_number;
                 option.dataset.name = part.name;
                 option.dataset.unit = part.unit;
                 option.dataset.quantity = part.quantity;
 
-                group.appendChild(option);
-            });
+                const name = document.createElement('span');
+                name.textContent =
+                    part.part_number + ' – ' + part.name;
 
-            select.appendChild(group);
+                const quantity = document.createElement('span');
+                quantity.className = 'stock-part-option-quantity';
+
+                const formattedQuantity =
+                    Number.isInteger(Number(part.quantity))
+                        ? Number(part.quantity)
+                        : Number(part.quantity).toFixed(2);
+
+                quantity.textContent =
+                    'Elérhető: ' + formattedQuantity +
+                    (part.unit === 'l' ? ' L' : ' db');
+
+                option.appendChild(name);
+                option.appendChild(quantity);
+
+                option.addEventListener('click', function () {
+                    updateStockServiceItem(option);
+                });
+
+                optionsContainer.appendChild(option);
+            });
         }
     );
-    
+
     const quantityInput = row.querySelector(
         'input[name="item_quantity[]"]'
     );
 
     quantityInput.addEventListener('input', function () {
-    	enforceStockQuantityLimit(quantityInput);
-	});
-
-    select.addEventListener('change', function () {
-        updateStockServiceItem(select);
+        enforceStockQuantityLimit(quantityInput);
     });
 
     table.appendChild(row);
@@ -1629,26 +1679,20 @@ if (availableLabel) {
  * a kapcsolódó adatok betöltése.
  */
  
- 
-function updateStockServiceItem(select)
+ function updateStockServiceItem(option)
 {
-    const row = select.closest('tr.service-item');
+    const row = option.closest('tr.service-item');
 
     if (!row) {
         return;
     }
 
-    const option = select.selectedOptions[0];
-
-    const quantityInput =
-        row.querySelector('input[name="item_quantity[]"]');
-
-    if (!option || !option.value) {
-        return;
-    }
+    const quantityInput = row.querySelector(
+        'input[name="item_quantity[]"]'
+    );
 
     row.querySelector('input[name="item_stock_id[]"]').value =
-        option.value;
+        option.dataset.id;
 
     row.querySelector('input[name="item_part_number[]"]').value =
         option.dataset.partNumber;
@@ -1662,8 +1706,19 @@ function updateStockServiceItem(select)
     row.querySelector('.stock-item-unit').textContent =
         option.dataset.unit === 'l' ? 'L' : option.dataset.unit;
 
+    row.querySelector('.stock-part-selected-name').textContent =
+        option.dataset.partNumber + ' – ' + option.dataset.name;
+
+    const picker = option.closest('.stock-part-picker');
+
+    picker.classList.remove('is-open');
+
+    picker.querySelector('.stock-part-picker-trigger')
+        .setAttribute('aria-expanded', 'false');
+
     quantityInput.value = 1;
-	enforceStockQuantityLimit(quantityInput);
+
+    enforceStockQuantityLimit(quantityInput);
 }
 
 /*
