@@ -772,7 +772,14 @@ if ($stockPart !== null) {
 
 ];
                 }
-
+if (
+    $messageType !== 'error' &&
+    $type === 'detailed' &&
+    count($items) === 0
+) {
+    $message = 'Részletes bejegyzéshez legalább egy tételt meg kell adni.';
+    $messageType = 'error';
+}
 
                 /*
                  * Munkadíj
@@ -1358,8 +1365,8 @@ if (!empty($formItem['stock_id'])) {
     <td class="p5">
         <span class="select-wrapper2">
             <select name="item_unit[]">
-                <option value="db" <?= ($formItem['unit'] ?? 'db') === 'db' ? 'selected' : '' ?>>db</option>
-                <option value="l" <?= ($formItem['unit'] ?? 'db') === 'l' ? 'selected' : '' ?>>L</option>
+                <option value="db" <?= ($formItem['unit'] ?? 'db') === 'db' ? 'selected' : '' ?>>Darab (db)</option>
+                <option value="l" <?= ($formItem['unit'] ?? 'db') === 'l' ? 'selected' : '' ?>>Liter (L)</option>
             </select>
         </span>
     </td>
@@ -2074,8 +2081,8 @@ function addServiceItem()
         <td class="p5">
    		<span class="select-wrapper2">
     	<select name="item_unit[]">
-        	<option value="db" selected>db</option>
-        	<option value="l">L</option>
+        	<option value="db" selected>Darab (db)</option>
+        	<option value="l">Liter (L)</option>
     	</select>
     	</span>
 		</td>
